@@ -1,0 +1,35 @@
+<div class="display-flex background-theme-light-5">
+  <h1 class="font-64px">Login</h1>
+  <div class="grid-form">
+    <form class="grid-content " action="">
+      <label class="font-32px" for="email">Email</label>
+      <br>
+      <mat-form-field class="font-nunito " appearance="outline">
+        <input matInput placeholder="seuemail@email.com" [formControl]="email" required>
+        <mat-error *ngIf="email.invalid">{{getErrorMessage()}}</mat-error>
+      </mat-form-field>
+      <br>
+      <br>
+      <label class="font-32px"  for="password">Senha</label>
+      <br>
+      <mat-form-field class="font-nunito" appearance="outline">
+        <input placeholder="Digite sua senha" required matInput [type]="hide ? 'password' : 'text'">
+        <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
+          <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+      </mat-form-field>
+      <br>
+      <button class=" btn-login background-theme-dark-1 color-yellow-3 font-32px" type="submit" mat-raised-button>entrar</button>
+      <br>
+      <br>
+    </form>
+    <div class="grid-content font-32px flex-info">
+      <span class="underline color-main-4">cadastre-se</span>
+      <span class="color-red-1 ">esqueci a senha</span>
+    </div>
+  </div>
+</div>
+
+
+
+

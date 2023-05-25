@@ -1,0 +1,20 @@
+<mat-toolbar class="background-main">
+
+  <img src="./../../../assets/img/logo.png" height="120" width="120">
+
+  <span class="example-spacer"></span>
+
+    <button mat-fab [matMenuTriggerFor]="menu" class="background-main-3">
+      <span class="material-symbols-rounded font-48px color-main-4">
+        account_circle
+        </span>
+    </button>
+    <mat-menu #menu="matMenu">
+      <button mat-menu-item>
+        <span>Login</span>
+      </button>
+      <button mat-menu-item >
+        <span>Cadastrar</span>
+      </button>
+    </mat-menu>
+</mat-toolbar>
