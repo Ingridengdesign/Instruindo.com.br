@@ -2,7 +2,17 @@
 
   <img src="./../../../assets/img/logo.png" height="120" width="120">
 
-  <span class="example-spacer"></span>
+
+  <ng-container *ngIf="showSearchBar">
+  <mat-form-field class="search-bar "
+  appearance="outline">
+  <mat-label>Em que podemos te instruir hoje?</mat-label>
+    <input matInput [(ngModel)]="searchQuery" type="text" placeholder="Em que podemos te instruir hoje?">
+    <button mat-icon-button matSuffix>
+      <mat-icon>search</mat-icon>
+    </button>
+  </mat-form-field>
+</ng-container>
 
     <button mat-fab [matMenuTriggerFor]="menu" class="background-main-3">
       <span class="material-symbols-rounded font-48px color-main-4">

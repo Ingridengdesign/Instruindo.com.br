@@ -1,46 +1,45 @@
 <div class="display-flex background-theme-light-5">
-  <div class="grid-form">
-    <form class="grid-content " action="">
-      <label class="font-32px" for="name">Nome</label>
-      <br>
-      <mat-form-field class="font-nunito " appearance="outline">
-        <input matInput placeholder="Seu nome" required>
-
-      </mat-form-field>
-      <br>
-      <br>
-      <label class="font-32px" for="email">Email</label>
-      <br>
-      <mat-form-field class="font-nunito " appearance="outline">
-        <input matInput placeholder="seuemail@email.com" [formControl]="email" >
-        <mat-error *ngIf="email.invalid">{{getErrorMessage()}}</mat-error>
-      </mat-form-field>
-      <br>
-      <br>
-      <label class="font-32px"  for="password">Senha</label>
-      <br>
-      <mat-form-field class="font-nunito" appearance="outline">
-        <input placeholder="Digite sua senha"  matInput [type]="hide ? 'password' : 'text'">
-        <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
-          <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
-        </button>
-      </mat-form-field>
-      <br>
-      <br>
-      <label class="font-32px"  for="password">Confirme sua senha</label>
-      <br>
-      <mat-form-field class="font-nunito" appearance="outline">
-        <input placeholder="Confirme sua senha"  matInput [type]="hide ? 'password' : 'text'">
-        <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
-          <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
-        </button>
-      </mat-form-field>
-      <br>
-      <button class=" btn-login  color-yellow-3 font-32px" mat-raised-button (click)="saveAndContinue">Salvar E continuar</button>
-      <br>
-      <br>
+  <section class="grid-form">
+    <form class="grid-content" action="">
+        <label class="font-32px" for="name">Nome</label>
+        <br>
+        <mat-form-field class="font-nunito" appearance="outline">
+          <input matInput placeholder="Seu nome" required>
+        </mat-form-field>
+        <br>
+        <br>
+        <label class="font-32px" for="email">Email</label>
+        <br>
+        <mat-form-field class="font-nunito " appearance="outline">
+          <input matInput placeholder="seuemail@email.com" [formControl]="email" >
+          <mat-error *ngIf="email.invalid">{{getErrorMessage()}}</mat-error>
+        </mat-form-field>
+        <br>
+        <br>
+        <label class="font-32px"  for="password">Senha</label>
+        <br>
+        <mat-form-field class="font-nunito" appearance="outline">
+          <input placeholder="Digite sua senha"  matInput [type]="hide ? 'password' : 'text'">
+          <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
+            <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+        </mat-form-field>
+        <br>
+        <br>
+        <label class="font-32px"  for="password">Confirme sua senha</label>
+        <br>
+        <mat-form-field class="font-nunito" appearance="outline">
+          <input placeholder="Confirme sua senha"  matInput [type]="hide ? 'password' : 'text'">
+          <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
+            <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+        </mat-form-field>
+        <br>
+        <button class=" btn-login color-yellow-3 font-32px" mat-raised-button>Salvar E continuar</button>
+        <br>
+        <br>
     </form>
-  </div>
+  </section>
 </div>
 
 

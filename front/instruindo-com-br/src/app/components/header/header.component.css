@@ -1,7 +1,10 @@
-.example-spacer {
-  flex: 1 1 auto;
-}
-
 mat-toolbar{
   height: 140px !important;
+  justify-content: space-between;
+}
+
+
+.search-bar{
+  border-radius: 50% !important;
+  width: 560px !important;
 }

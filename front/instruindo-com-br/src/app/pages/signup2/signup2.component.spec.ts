@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Singup2Component } from './singup2.component';
+import { Signup2Component } from './signup2.component';
 
-describe('Singup2Component', () => {
-  let component: Singup2Component;
-  let fixture: ComponentFixture<Singup2Component>;
+describe('Signup2Component', () => {
+  let component: Signup2Component;
+  let fixture: ComponentFixture<Signup2Component>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [Singup2Component]
+      declarations: [Signup2Component]
     });
-    fixture = TestBed.createComponent(Singup2Component);
+    fixture = TestBed.createComponent(Signup2Component);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

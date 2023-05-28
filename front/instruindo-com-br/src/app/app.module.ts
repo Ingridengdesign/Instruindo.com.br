@@ -23,6 +23,8 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatSelectModule } from '@angular/material/select';
 
 
 import { FooterComponent } from './components/footer/footer.component';
@@ -33,7 +35,9 @@ import { CalendarComponent } from './components/components/calendar/calendar.com
 import { ScheduleComponent } from './components/components/schedule/schedule.component';
 import { LoginComponent } from './pages/login/login.component';
 import { SignupComponent } from './pages/signup/signup.component';
-import { Singup2Component } from './pages/singup2/singup2.component';
+import { Signup2Component } from './pages/signup2/signup2.component';
+import { Signup3Component } from './pages/signup3/signup3.component';
+import { SearchComponent } from './pages/search/search.component';
 
 
 
@@ -49,7 +53,9 @@ import { Singup2Component } from './pages/singup2/singup2.component';
     ScheduleComponent,
     LoginComponent,
     SignupComponent,
-    Singup2Component
+    Signup2Component,
+    Signup3Component,
+    SearchComponent
   ],
   imports: [
     BrowserModule,
@@ -65,7 +71,9 @@ import { Singup2Component } from './pages/singup2/singup2.component';
     MatDatepickerModule,
     MatNativeDateModule,
     MatFormFieldModule,
-    MatInputModule
+    MatInputModule,
+    MatRadioModule,
+    MatSelectModule,
 
   ],
   providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }],

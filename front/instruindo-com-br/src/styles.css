@@ -7,16 +7,20 @@ body { margin: 0; font-family: 'Concert One', cursive !important; }
 @import './assets/css/fonts.css';
 
 h1,h2,h3,h4,h6{
-  text-align: center;
+  text-align: center !important;
+}
+
+h1{
+  font-size: 64px !important;
 }
 mat-toolbar{
-
   padding: 10px 20px !important;
 }
 
 .text-center {
   display: flex;
   justify-content: center;
+  text-align: center;
 }
 
 
