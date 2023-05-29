@@ -1,0 +1,7 @@
+.modal{
+  width: 980px !important;
+  margin: 0 !important;
+  padding: 40px 20px !important;
+  display: flex;
+  flex-direction: column;
+}

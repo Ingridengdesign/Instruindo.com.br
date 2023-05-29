@@ -1,0 +1,63 @@
+<ng-container>
+<app-header ></app-header>
+
+<mat-sidenav-container class="sidenav-container">
+
+  <mat-sidenav class="background-purple-5 sidebar" #sidenav mode="side" opened
+               [fixedInViewport]="options.value.fixed" [fixedTopGap]="options.value.top"
+              >
+    <div class="user-info color-theme-dark-1">
+      <div class="profile-image-container">
+        <img src="https://material.angular.io/assets/img/examples/shiba2.jpg" alt="Imagem do Usuário" class="profile-image">
+        <mat-icon class="edit-icon">edit</mat-icon>
+      </div>
+      <div class="user-details">
+        <mat-form-field appearance="outline">
+          <mat-label>Nome</mat-label>
+          <input matInput [(ngModel)]="user.name" placeholder="Nome do Usuário" [disabled]="!editing">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput [(ngModel)]="user.email" placeholder="Email do Usuário" [disabled]="!editing">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <input placeholder="Senha"  matInput [type]="hide ? 'password' : 'text'" [disabled]="!editing">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Frase de Perfil</mat-label>
+          <textarea matInput [(ngModel)]="user.profileStatement" placeholder="Frase de Perfil" [disabled]="!editing"></textarea>
+        </mat-form-field>
+      </div>
+      <div class="edit-button">
+        <button mat-raised-button color="primary" (click)="editProfile()">{{ editing ? 'Salvar' : 'Editar informações' }}</button>
+      </div>
+    </div>
+  </mat-sidenav>
+  <mat-tab-group  animationDuration="5ms" fitInkBarToContent>
+    <mat-tab  label="Pedidos">
+      <br>
+      <app-card></app-card>
+    </mat-tab>
+    <mat-tab label="Mensagens">
+      <br>
+      <app-card></app-card>
+    </mat-tab>
+    <mat-tab label="Avaliações">
+      <br>
+      <app-card></app-card>
+    </mat-tab>
+  </mat-tab-group>
+
+  <mat-tab-group animationDuration="5ms" fitInkBarToContent>
+    <mat-tab label="Minha Agenda">
+      <br>
+    </mat-tab>
+    <mat-tab label="Calendario">
+      <br>
+      <app-calendar></app-calendar>
+    </mat-tab>
+  </mat-tab-group>
+</mat-sidenav-container>
+</ng-container>
+
+

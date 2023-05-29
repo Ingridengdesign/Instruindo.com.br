@@ -103,3 +103,23 @@
 .background-red-5 {
   background-color: var(--red-5) !important;
 }
+
+.background-purple-1 {
+  background-color: var(--purple-1) !important;
+}
+
+.background-purple-2 {
+  background-color: var(--purple-2) !important;
+}
+
+.background-purple-3 {
+  background-color: var(--purple-3) !important;
+}
+
+.background-purple-4 {
+  background-color: var(--purple-4) !important;
+}
+
+.background-purple-5 {
+  background-color: var(--purple-5) !important;
+}

@@ -26,6 +26,11 @@
   --red-3: #D4726A !important;
   --red-4: #FF6054 !important;
   --red-5: #FFB0AA !important;
+  --purple-1: #704B80 !important;
+  --purple-2: #A871BF !important;
+  --purple-3: #C987E6 !important;
+  --purple-4: #DF96FF !important;
+  --purple-5: #EFCAFF !important;
 }
 
 @import './colors.css';

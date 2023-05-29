@@ -25,6 +25,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatDialogModule } from '@angular/material/dialog';
 
 
 import { FooterComponent } from './components/footer/footer.component';
@@ -38,6 +42,9 @@ import { SignupComponent } from './pages/signup/signup.component';
 import { Signup2Component } from './pages/signup2/signup2.component';
 import { Signup3Component } from './pages/signup3/signup3.component';
 import { SearchComponent } from './pages/search/search.component';
+import { PainelComponent } from './pages/painel/painel.component';
+import { ModalComponent } from './pages/search/modal/modal.component';
+import { MessageComponent } from './components/components/message/message.component';
 
 
 
@@ -55,7 +62,10 @@ import { SearchComponent } from './pages/search/search.component';
     SignupComponent,
     Signup2Component,
     Signup3Component,
-    SearchComponent
+    SearchComponent,
+    PainelComponent,
+    ModalComponent,
+    MessageComponent,
   ],
   imports: [
     BrowserModule,
@@ -74,6 +84,10 @@ import { SearchComponent } from './pages/search/search.component';
     MatInputModule,
     MatRadioModule,
     MatSelectModule,
+    MatSidenavModule,
+    MatTabsModule,
+    MatPaginatorModule,
+    MatDialogModule
 
   ],
   providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }],

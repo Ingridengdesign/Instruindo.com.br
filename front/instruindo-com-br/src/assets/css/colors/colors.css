@@ -106,3 +106,23 @@
 .color-red-5 {
   color: var(--red-5) !important;
 }
+
+.color-purple-1 {
+  color: var(--purple-1) !important;
+}
+
+.color-purple-2 {
+  color: var(--purple-2) !important;
+}
+
+.color-purple-3 {
+  color: var(--purple-3) !important;
+}
+
+.color-purple-4 {
+  color: var(--purple-4) !important;
+}
+
+.color-purple-5 {
+  color: var(--purple-5) !important;
+}

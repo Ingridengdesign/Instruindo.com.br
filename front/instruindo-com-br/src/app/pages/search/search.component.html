@@ -1,1 +1,57 @@
-<p>search works!</p>
+<ng-container>
+  <app-header ></app-header>
+
+  <mat-sidenav-container class="sidenav-container">
+
+    <mat-sidenav class="background-red-5 sidebar" #sidenav mode="side" opened
+                 [fixedInViewport]="options.value.fixed" [fixedTopGap]="options.value.top"
+                >
+                <label id="example-radio-group-label">Pick your favorite season</label>
+                <mat-radio-group
+                  aria-labelledby="example-radio-group-label"
+                  class="example-radio-group"
+                  [(ngModel)]="favoriteSeason">
+                  <mat-radio-button class="example-radio-button" *ngFor="let season of seasons" [value]="season">
+                    {{season}}
+                  </mat-radio-button>
+                </mat-radio-group>
+                <div>Your favorite season is: {{ favoriteSeason }}</div>
+    </mat-sidenav>
+
+    <h1>Professores de para você</h1>
+
+    <div class="list-results">
+
+          <mat-paginator #paginator
+                     class="demo-paginator"
+                     (page)="handlePageEvent($event)"
+                     [length]="length"
+                     [pageSize]="pageSize"
+                     [pageSizeOptions]="showPageSizeOptions ? pageSizeOptions : []"
+                     >
+      </mat-paginator>
+
+      <app-card-display (click)="openDialog()"></app-card-display>
+
+      <mat-paginator #paginator
+                     class="demo-paginator"
+                     (page)="handlePageEvent($event)"
+                     [length]="length"
+                     [pageSize]="pageSize"
+                     [disabled]="disabled"
+                     [showFirstLastButtons]="showFirstLastButtons"
+
+                     [hidePageSize]="hidePageSize"
+                     [pageIndex]="pageIndex"
+                     aria-label="Select page">
+      </mat-paginator>
+
+    </div>
+
+
+
+
+  </mat-sidenav-container>
+  </ng-container>
+
+
