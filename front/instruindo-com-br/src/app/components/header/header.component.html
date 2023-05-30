@@ -1,6 +1,6 @@
 <mat-toolbar class="background-main">
 
-  <img src="./../../../assets/img/logo.png" height="120" width="120">
+  <a routerLink="/"><img src="./../../../assets/img/logo.png" height="120" width="120"></a>
 
 
   <ng-container *ngIf="showSearchBar">
@@ -20,10 +20,10 @@
         </span>
     </button>
     <mat-menu #menu="matMenu">
-      <button mat-menu-item>
+      <button routerLink="/login" mat-menu-item>
         <span>Login</span>
       </button>
-      <button mat-menu-item >
+      <button routerLink="/signup" mat-menu-item >
         <span>Cadastrar</span>
       </button>
     </mat-menu>

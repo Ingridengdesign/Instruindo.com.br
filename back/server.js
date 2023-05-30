@@ -1,47 +1,83 @@
-const express = require('express');
-const app = express();
+const http = require('http');
+const app = require('./app');
 
+const port = 3000; 
 
-const port = 3000; // Defina a porta que deseja utilizar
+const server = http.createServer(app);
 
-app.listen(port, () => {
-  console.log(`Servidor rodando na porta ${port}`);
+server.listen(port, () => {
+    console.log(`Servidor rodando na porta ${port}`);
 });
 
 
-app.post('/login', (req, res) => {
-    const { username, password } = req.body;
+
+
+// const jwt = require('jsonwebtoken');
+
+// // Função para gerar um token JWT
+// function generateToken(userId) {
+//   const payload = {
+//     userId: userId
+//   };
+
+//   const options = {
+//     expiresIn: '1h' 
+//   };
+
+//   const secretKey = 'chaveteste'; 
+
+//   return jwt.sign(payload, secretKey, options);
+// }
+
+
+// function verifyToken(token) {
+//   const secretKey = 'chaveteste';
+
+//   try {
+//     const decoded = jwt.verify(token, secretKey);
+//     return decoded;
+//   } catch (error) {
+//     console.error('Erro ao verificar o token:', error);
+//     return null;
+//   }
+// }
+
+
+
+
+
+
+
+// app.post('/login', (req, res) => {
+//     const { email, senha } = req.body;
   
-    // Aqui você pode adicionar a lógica de autenticação
-    // Exemplo simples: verificar se o usuário e a senha correspondem a um usuário válido
-    if (username === 'admin' && password === 'password') {
-      // Autenticação bem-sucedida
-      res.status(200).json({ message: 'Autenticação bem-sucedida' });
-    } else {
-      // Credenciais inválidas
-      res.status(401).json({ message: 'Credenciais inválidas' });
-    }
-  });
+//     // Consulta para verificar se as credenciais correspondem a um usuário no banco de dados
+//     const query = 'SELECT * FROM usuario WHERE email = ? AND senha = ?';
+//     connection.query(query, [email, senha], (err, results) => {
+//       if (err) {
+//         console.error('Erro ao executar a consulta:', err);
+//         res.status(500).json({ message: 'Erro ao realizar a autenticação' });
+//       } else {
+//         if (results.length > 0) {
+//           const userId = results[0].id;
+  
+//           // Autenticação bem-sucedida, gera o token JWT
+//           const token = generateToken(userId);
+  
+//           // Retorna o token JWT como resposta
+//           res.status(200).json({ token: token });
+//         } else {
+//           // Credenciais inválidas
+//           res.status(401).json({ message: 'Credenciais inválidas' });
+//         }
+//       }
+//     });
+//   });
+  
+  
+
+ 
+
+
 
   
-//conexão banco de dados
-
-const mysql = require('mysql');
-
-// Configuração da conexão
-const connection = mysql.createConnection({
-  host: '127.0.0.1',
-  port: 3306,      // Host do MySQL
-  user: 'etec',           // Usuário do MySQL
-  password: 'etec',   // Senha do MySQL
-  database: 'instruindo'    // Nome do banco de dados
-});
-
-// Conectar ao banco de dados
-connection.connect((err) => {
-  if (err) {
-    console.error('Erro ao conectar ao banco de dados:', err);
-  } else {
-    console.log('Conexão estabelecida com sucesso ao banco de dados MySQL');
-  }
-});
