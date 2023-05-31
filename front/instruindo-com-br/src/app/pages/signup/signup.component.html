@@ -1,49 +1,158 @@
 <app-header></app-header>
-<div class="display-flex background-theme-light-5">
-  <section class="grid-form">
-    <form class="grid-content" action="">
-        <label class="font-32px" for="name">Nome</label>
-        <br>
-        <mat-form-field class="font-nunito" appearance="outline">
-          <input matInput placeholder="Seu nome" required>
-        </mat-form-field>
-        <br>
-        <br>
-        <label class="font-32px" for="email">Email</label>
-        <br>
-        <mat-form-field class="font-nunito " appearance="outline">
-          <input matInput placeholder="seuemail@email.com" [formControl]="email" >
-          <mat-error *ngIf="email.invalid">{{getErrorMessage()}}</mat-error>
-        </mat-form-field>
-        <br>
-        <br>
-        <label class="font-32px"  for="password">Senha</label>
-        <br>
-        <mat-form-field class="font-nunito" appearance="outline">
-          <input placeholder="Digite sua senha"  matInput [type]="hide ? 'password' : 'text'">
-          <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
-            <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
-          </button>
-        </mat-form-field>
-        <br>
-        <br>
-        <label class="font-32px"  for="password">Confirme sua senha</label>
-        <br>
-        <mat-form-field class="font-nunito" appearance="outline">
-          <input placeholder="Confirme sua senha"  matInput [type]="hide ? 'password' : 'text'">
-          <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
-            <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
-          </button>
-        </mat-form-field>
-        <br>
-        <button class=" btn-login color-yellow-3 font-32px" mat-raised-button>Salvar E continuar</button>
-        <br>
-        <br>
-    </form>
-  </section>
-</div>
+<mat-stepper class="background-theme-light-5" linear #stepper>
+  <mat-step [stepControl]="firstFormGroup" [editable]="isEditable">
+    <div class="display-flex background-theme-light-5">
+      <section class="grid-form">
+        <form [formGroup]="firstFormGroup" class="grid-content" action="">
+          <ng-template matStepLabel>Informações de Login</ng-template>
+          <label class="font-32px" for="name">Nome</label>
+          <br>
+          <mat-form-field class="font-nunito" appearance="outline">
+            <input matInput placeholder="Seu nome" formControlName="name" required>
+          </mat-form-field>
+          <br>
+          <br>
+          <label class="font-32px" for="email">Email</label>
+          <br>
+          <mat-form-field class="font-nunito " appearance="outline">
+            <input matInput placeholder="seuemail@email.com" formControlName="email">
+            <mat-error *ngIf="email.invalid">{{ getErrorMessage() }}</mat-error>
+          </mat-form-field>
+          <br>
+          <br>
+          <label class="font-32px" for="password">Senha</label>
+          <br>
+          <mat-form-field class="font-nunito" appearance="outline">
+            <input placeholder="Digite sua senha" matInput [type]="hide ? 'password' : 'text'" formControlName="password">
+            <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
+              <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+          <br>
+          <br>
+          <label class="font-32px" for="confirmPassword">Confirme sua senha</label>
+          <br>
+          <mat-form-field class="font-nunito" appearance="outline">
+            <input placeholder="Confirme sua senha" matInput [type]="hide ? 'password' : 'text'" formControlName="confirmPassword">
+            <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
+              <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+          <br>
+          <div>
+            <button mat-raised-button matStepperNext class="btn-login  color-white font-32px" [disabled]="firstFormGroup.invalid">Salvar e continuar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </mat-step>
+
+  <mat-step [stepControl]="secondFormGroup" [editable]="isEditable">
+    <div class="display-flex background-theme-light-5">
+      <section class="grid-form">
+        <form [formGroup]="secondFormGroup" class="grid-content" action="">
+          <ng-template matStepLabel>Informações Pessoais</ng-template>
+          <div>
+            <mat-radio-group [(ngModel)]="userType" name="userType" formControlName="userType">
+              <mat-radio-button value="aluno">procuro um instrutor</mat-radio-button>
+              <mat-radio-button value="professor">sou um instrutor</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <div *ngIf="userType === 'aluno'">
+            <label for="">As aulas são para você?</label>
+            <mat-radio-group [(ngModel)]="studentType" name="studentType" formControlName="studentType">
+              <mat-radio-button value="aluno-user">sim</mat-radio-button>
+              <mat-radio-button value="aluno-n-user">não, são para</mat-radio-button>
+            </mat-radio-group>
+
+            <mat-form-field *ngIf="studentType === 'aluno-n-user'" class="font-nunito" appearance="outline">
+              <mat-select [(ngModel)]="selectedOption" name="selectedOption" formControlName="selectedOption">
+                <mat-option value="option">Filho(a)</mat-option>
+                <mat-option value="option2">Irmã(o)</mat-option>
+                <mat-option value="option3">Neto(a)</mat-option>
+                <mat-option value="option4">Outro</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <input class="font-32px" type="text" *ngIf="studentType === 'aluno-n-user' && selectedOption === 'option4'" formControlName="otherRelation">
+            <div *ngIf="userType === 'aluno' && studentType">
+              <label>
+                {{ (studentType === 'aluno-user') ? 'Insira sua data de nascimento' : 'Insira a data de nascimento da pessoa que terá as aulas' }}
+              </label>
+              <mat-form-field class="font-nunito" appearance="outline">
+                <input matInput type="date" formControlName="birthDate">
+              </mat-form-field>
+            </div>
+            <div *ngIf="userType === 'aluno' && studentType">
+              <label>
+                {{ (studentType === 'aluno-user') ? 'Qual é a sua escolaridade?' : 'Qual é a escolaridade da pessoa que terá as aulas?' }}
+              </label>
+              <mat-form-field class="font-nunito" appearance="outline">
+                <mat-select [(ngModel)]="educationLevel" name="educationLevel" formControlName="educationLevel">
+                  <mat-option value="Ensino fundamental">Ensino fundamental</mat-option>
+                  <mat-option value="Ensino médio">Ensino médio</mat-option>
+                  <mat-option value="Ensino superior">Ensino superior</mat-option>
+                  <mat-option value="outro">Outro</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <input class="font-32px" type="text" *ngIf="educationLevel === 'outro'" formControlName="otherEducationLevel">
+            </div>
+          </div>
+
+          <div *ngIf="userType === 'professor'">
+            <div>
+              <label>
+                Insira sua data de nascimento
+              </label>
+              <mat-form-field class="font-nunito" appearance="outline">
+                <input matInput type="date" formControlName="birthDate">
+              </mat-form-field>
+            </div>
+            <div>
+              <label>
+                Qual é a sua escolaridade?
+              </label>
+              <mat-form-field class="font-nunito" appearance="outline">
+                <mat-select [(ngModel)]="educationLevel" name="educationLevel" formControlName="educationLevel">
+                  <mat-option value="Ensino fundamental">Ensino fundamental</mat-option>
+                  <mat-option value="Ensino médio">Ensino médio</mat-option>
+                  <mat-option value="Ensino superior">Ensino superior</mat-option>
+                  <mat-option value="outro">Outro</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <input class="font-32px" type="text" *ngIf="educationLevel === 'outro'" formControlName="otherEducationLevel">
+            </div>
+          </div>
+          <br>
+          <div>
+            <button mat-raised-button matStepperNext class="btn-login  color-white font-32px" [disabled]="secondFormGroup.invalid">Salvar e continuar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </mat-step>
+
+  <mat-step [stepControl]="thirdFormGroup" [editable]="isEditable">
+    <div class="display-flex background-theme-light-5">
+      <section class="grid-form">
+        <form [formGroup]="thirdFormGroup" class="grid-content" action="">
+          <ng-template matStepLabel>Finalizando</ng-template>
+
+          <label class="font-32px" for="">Crie um pequeno resumo da sua trajetória e como você quer ajudar outras pessoas</label>
+          <br>
+          <br>
+          <mat-form-field class="font-nunito" appearance="outline">
+            <textarea matInput formControlName="summary"></textarea>
+          </mat-form-field>
+
+          <br>
+          <div>
+            <button mat-raised-button matStepperNext class="btn-login color-white font-32px" [disabled]="thirdFormGroup.invalid" (click)="criarConta()">Crie sua conta</button>
+          </div>
+
+        </form>
+      </section>
+    </div>
+  </mat-step>
+</mat-stepper>
+
 <app-footer></app-footer>
-
-
-
-

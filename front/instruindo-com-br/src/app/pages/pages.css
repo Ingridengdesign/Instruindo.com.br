@@ -24,3 +24,8 @@ mat-form-field{
   flex-direction: column;
   align-items: center;
 }
+
+.btn-login{
+  height: 60px !important;
+  text-align: center;
+}

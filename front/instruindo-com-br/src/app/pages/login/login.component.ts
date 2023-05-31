@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 // import { FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/service/auth-service.service';
+import { HeaderService } from 'src/app/service/header.service';
 
 @Component({
   selector: 'app-login',
@@ -10,6 +11,11 @@ import { AuthService } from 'src/app/service/auth-service.service';
 })
 export class LoginComponent {
 
+  showSearchBar: boolean = true;
+
+  email: string = '';
+  senha: string = '';
+
   usuarios = {
     email: 'professor1@example.com',
     senha: 'senha123'
@@ -17,19 +23,25 @@ export class LoginComponent {
 
   hide = true;
 
-  // email: FormControl = new FormControl('', [Validators.required, Validators.email]);
-  // senha!: string;
 
-  constructor(private authService: AuthService, private router: Router) { }
+  constructor(private headerService: HeaderService, private authService: AuthService, private router: Router, ) { }
 
-  enviar(){ 
-    // if (this.email.invalid) {
-    //   return;
-    // }
-    this.authService.login(this.usuarios).subscribe(
+  ngOnInit() {
+    this.headerService.showSearchBar = false;
+  }
+
+  enviar(){
+
+    const usuarios = {
+      email: this.email,
+      senha: this.senha
+    };
+
+    this.authService.login(usuarios).subscribe(
         (response:any) => {
           console.log(response);
           localStorage.setItem('token', response.token);
+          this.authService.setAuthenticated(true);
           this.router.navigate(['painel']);
         },
         error => {
@@ -39,12 +51,5 @@ export class LoginComponent {
       );
   }
 
-  // getErrorMessage(): any {
-  //   if (this.email.hasError('required')) {
-  //     return 'Email é obrigatório';
-  //   }
-
-  //   return this.email.hasError('email') ? 'Email inválido' : '';
-  // }
 
 }

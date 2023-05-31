@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { HeaderService } from 'src/app/service/header.service';
+
 
 @Component({
   selector: 'app-home',
@@ -7,6 +9,14 @@ import { Component } from '@angular/core';
 })
 export class HomeComponent {
 
+
   materias: string[] = ['Matemática', 'Português', 'Física', 'Redação']
+
+  constructor(private headerService: HeaderService) {}
+
+  ngOnInit() {
+    this.headerService.showSearchBar = true;
+  }
+
 
 }

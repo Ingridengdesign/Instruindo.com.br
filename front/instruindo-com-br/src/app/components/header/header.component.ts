@@ -1,13 +1,17 @@
-import { Component, ViewChild, OnInit, AfterViewInit  } from '@angular/core';
+import { Component, ViewChild  } from '@angular/core';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from 'src/app/service/auth-service.service';
+import { HeaderService } from 'src/app/service/header.service';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css']
 })
-export class HeaderComponent implements OnInit, AfterViewInit {
+export class HeaderComponent {
+
+
 
   @ViewChild(MatMenuTrigger)
   trigger!: MatMenuTrigger;
@@ -16,30 +20,28 @@ export class HeaderComponent implements OnInit, AfterViewInit {
     this.trigger.openMenu();
   }
 
-  showSearchBar: boolean = true;
-
-  isHomePage: boolean = true;
-  isSearchPage: boolean = true;
   searchQuery?: string;
 
-  constructor(private route: ActivatedRoute, private router: Router) { }
+  isLoggedIn = false;
 
-  ngOnInit() {
 
-    this.isHomePage = true;
-    this.isSearchPage = true;
+  constructor(private headerService: HeaderService, private route: ActivatedRoute, private authService: AuthService, private router: Router) {
+
+    this.isLoggedIn = this.authService.isLoggedIn();
+   }
+
+
+
+  get showSearchBar(): boolean {
+    return this.headerService.showSearchBar;
   }
 
-  ngAfterViewInit() {
-    setTimeout(() => {
-      this.route.url.subscribe(urlSegments => {
-        const currentPage = urlSegments[0]?.path;
+  logout() {
+    // Chame a função de logout do serviço de autenticação
+    this.authService.logout();
 
-        this.isHomePage = (currentPage === '');
-        this.isSearchPage = (currentPage === 'search');
-      });
-    });
+    // Redirecione para a página inicial ou outra página adequada após o logout
+    this.router.navigate(['/']);
   }
-
 
 }

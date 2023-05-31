@@ -30,6 +30,8 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatDialogModule } from '@angular/material/dialog';
+import { MatStepperModule } from '@angular/material/stepper';
+
 
 
 import { FooterComponent } from './components/footer/footer.component';
@@ -40,12 +42,11 @@ import { CalendarComponent } from './components/components/calendar/calendar.com
 import { ScheduleComponent } from './components/components/schedule/schedule.component';
 import { LoginComponent } from './pages/login/login.component';
 import { SignupComponent } from './pages/signup/signup.component';
-import { Signup2Component } from './pages/signup2/signup2.component';
-import { Signup3Component } from './pages/signup3/signup3.component';
 import { SearchComponent } from './pages/search/search.component';
 import { PainelComponent } from './pages/painel/painel.component';
 import { ModalComponent } from './pages/search/modal/modal.component';
 import { MessageComponent } from './components/components/message/message.component';
+import { SignupService } from './service/signup.service';
 
 
 
@@ -61,8 +62,6 @@ import { MessageComponent } from './components/components/message/message.compon
     ScheduleComponent,
     LoginComponent,
     SignupComponent,
-    Signup2Component,
-    Signup3Component,
     SearchComponent,
     PainelComponent,
     ModalComponent,
@@ -89,10 +88,11 @@ import { MessageComponent } from './components/components/message/message.compon
     MatSidenavModule,
     MatTabsModule,
     MatPaginatorModule,
-    MatDialogModule
+    MatDialogModule,
+    MatStepperModule
 
   ],
-  providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }],
+  providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }, SignupService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
