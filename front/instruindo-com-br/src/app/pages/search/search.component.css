@@ -62,11 +62,13 @@
     display: flex;
     flex-direction: column;
   }
+  /* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version. */
   mat-tab-group{
     margin: 40px;
     margin-top: 0;
   }
 
+  /* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version. */
   mat-tab-header{
     margin-bottom: 20px !important;
     font-size: 32px !important;

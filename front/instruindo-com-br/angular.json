@@ -61,10 +61,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "instruindo-com-br:build:production"
+              "buildTarget": "instruindo-com-br:build:production"
             },
             "development": {
-              "browserTarget": "instruindo-com-br:build:development"
+              "buildTarget": "instruindo-com-br:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -72,7 +72,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "instruindo-com-br:build"
+            "buildTarget": "instruindo-com-br:build"
           }
         },
         "test": {
