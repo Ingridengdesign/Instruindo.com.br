@@ -47,14 +47,20 @@ export class SignupComponent implements OnInit {
       confirmPassword: ['', Validators.required]
     });
 
+    // ... dentro do ngOnInit() ...
+
     this.secondFormGroup = this.formBuilder.group({
-      userType: ['', Validators.required],
-      studentType: [''],
-      selectedOption: [''],
+      userType: ['', Validators.required], // "aluno" ou "professor"
+      studentType: [''], // "aluno-user" ou "aluno-n-user"
+      selectedOption: [''], // "option1", "option2"...
       otherRelation: [''],
       birthDate: [''],
-      educationLevel: [''],
-      otherEducationLevel: ['']
+      educationLevel: [''], // "Ensino médio", "outro"...
+      otherEducationLevel: [''],
+
+      // --- CAMPOS NOVOS PARA O PROFESSOR ---
+      precoPorHora: [null, [Validators.required]], // [null] é o valor inicial
+      idCategorias: [null, [Validators.required]] // [null] é o valor inicial
     });
 
     this.thirdFormGroup = this.formBuilder.group({
@@ -62,7 +68,10 @@ export class SignupComponent implements OnInit {
     });
   }
 
+  // Substitua seu método criarConta() por este (VERSÃO FINAL)
+
   criarConta() {
+    // 1. Validar os formulários
     if (this.firstFormGroup.invalid || this.secondFormGroup.invalid) {
       this.firstFormGroup.markAllAsTouched();
       this.secondFormGroup.markAllAsTouched();
@@ -76,11 +85,15 @@ export class SignupComponent implements OnInit {
       return;
     }
 
+    // 2. Montar o PAYLOAD LIMPO (baseado no DTO do Swagger)
     const form1 = this.firstFormGroup.value;
+    const form2 = this.secondFormGroup.value;
+
     let payload: any;
     let cadastroSubscription: any;
 
     if (userType.toUpperCase() === 'ALUNO') {
+      // Validação do Aluno concluída
       payload = {
         nome: form1.name,
         email: form1.email,
@@ -91,18 +104,26 @@ export class SignupComponent implements OnInit {
       cadastroSubscription = this.signupService.cadastrarAluno(payload);
 
     } else if (userType.toUpperCase() === 'PROFESSOR') {
-      // (Aqui está o código antigo que ainda falhará para professor,
-      // mas o fluxo de ALUNO está correto)
-      console.error('CADASTRO DE PROFESSOR VAI FALHAR.');
-      console.error('O DTO exige "idCategorias" e "precoPorHora", que não estão no formulário.');
+      // Validação do Professor (Passo 3)
+      if (this.thirdFormGroup.invalid) {
+        this.thirdFormGroup.markAllAsTouched();
+        console.error('Formulário (Passo 3) inválido para Professor.');
+        return;
+      }
 
+      // Monta o payload EXATAMENTE como o CadastroProfessorDTO
       payload = {
         nome: form1.name,
         email: form1.email,
         senha: form1.password,
-        idCategorias: [],
-        precoPorHora: 0
+        precoPorHora: form2.precoPorHora,
+        idCategorias: form2.idCategorias
+        // NOTA: Os outros campos do form2 (birthDate, educationLevel, etc.)
+        // E o summary do form3 (this.thirdFormGroup.value.summary)
+        // NÃO ESTÃO NO SEU DTO. Se precisar deles no backend, o DTO precisa mudar.
       };
+
+      console.log('Payload Professor a ser enviado (Limpo):', payload);
       cadastroSubscription = this.signupService.cadastrarProfessor(payload);
 
     } else {
@@ -110,13 +131,15 @@ export class SignupComponent implements OnInit {
       return;
     }
 
+    // 3. Executar a chamada de CADASTRO
     cadastroSubscription.subscribe({
       next: (response: any) => {
         console.log('Cadastro bem-sucedido:', response);
 
+        // 4. Fazer o LOGIN AUTOMÁTICO
         this.authService.login({
           email: payload.email,
-          senha: payload.senha // Correto: "senha"
+          senha: payload.senha
         }).subscribe({
           next: (loginResponse: any) => {
             console.log('Login automático bem-sucedido:', loginResponse);
@@ -132,7 +155,9 @@ export class SignupComponent implements OnInit {
       },
       error: (cadastroErr: any) => {
         console.error('Erro no cadastro (verifique o "error" abaixo):', cadastroErr);
+        // TODO: Mostrar uma mensagem de erro na tela (ex: "Email já cadastrado")
       }
     });
   }
+
 }

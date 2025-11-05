@@ -23,7 +23,8 @@
           <label class="font-32px" for="password">Senha</label>
           <br>
           <mat-form-field class="font-nunito" appearance="outline">
-            <input placeholder="Digite sua senha" matInput [type]="hide ? 'password' : 'text'" formControlName="password">
+            <input placeholder="Digite sua senha" matInput [type]="hide ? 'password' : 'text'"
+              formControlName="password">
             <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'"
               [attr.aria-pressed]="hide">
               <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
@@ -70,8 +71,8 @@
               <mat-radio-button value="aluno-n-user">não, são para</mat-radio-button>
             </mat-radio-group>
 
-            <mat-form-field *ngIf="secondFormGroup.get('studentType')?.value === 'aluno-n-user'"
-              class="font-nunito" appearance="outline">
+            <mat-form-field *ngIf="secondFormGroup.get('studentType')?.value === 'aluno-n-user'" class="font-nunito"
+              appearance="outline">
               <mat-select formControlName="selectedOption">
                 <mat-option value="option">Filho(a)</mat-option>
                 <mat-option value="option2">Irmã(o)</mat-option>
@@ -83,7 +84,8 @@
               *ngIf="secondFormGroup.get('studentType')?.value === 'aluno-n-user' && secondFormGroup.get('selectedOption')?.value === 'option4'"
               formControlName="otherRelation">
 
-            <div *ngIf="secondFormGroup.get('userType')?.value === 'aluno' && secondFormGroup.get('studentType')?.value">
+            <div
+              *ngIf="secondFormGroup.get('userType')?.value === 'aluno' && secondFormGroup.get('studentType')?.value">
               <label>
                 {{ (secondFormGroup.get('studentType')?.value === 'aluno-user') ? 'Insira sua data de nascimento' :
                 'Insira a data de nascimento da pessoa que terá as aulas' }}
@@ -93,7 +95,8 @@
               </mat-form-field>
             </div>
 
-            <div *ngIf="secondFormGroup.get('userType')?.value === 'aluno' && secondFormGroup.get('studentType')?.value">
+            <div
+              *ngIf="secondFormGroup.get('userType')?.value === 'aluno' && secondFormGroup.get('studentType')?.value">
               <label>
                 {{ (secondFormGroup.get('studentType')?.value === 'aluno-user') ? 'Qual é a sua escolaridade?' : 'Qual
                 é a escolaridade da pessoa que terá as aulas?' }}
@@ -106,8 +109,7 @@
                   <mat-option value="outro">Outro</mat-option>
                 </mat-select>
               </mat-form-field>
-              <input class="font-32px" type="text"
-                *ngIf="secondFormGroup.get('educationLevel')?.value === 'outro'"
+              <input class="font-32px" type="text" *ngIf="secondFormGroup.get('educationLevel')?.value === 'outro'"
                 formControlName="otherEducationLevel">
             </div>
           </div>
@@ -133,11 +135,38 @@
                   <mat-option value="outro">Outro</mat-option>
                 </mat-select>
               </mat-form-field>
-              <input class="font-32px" type="text"
-                *ngIf="secondFormGroup.get('educationLevel')?.value === 'outro'"
+              <input class="font-32px" type="text" *ngIf="secondFormGroup.get('educationLevel')?.value === 'outro'"
                 formControlName="otherEducationLevel">
             </div>
+            <div>
+                <label>
+                    Preço por hora (R$)
+                  </label>
+                <mat-form-field class="font-nunito" appearance="outline">
+                    <input matInput type="number" formControlName="precoPorHora" placeholder="Ex: 100.50">
+                    <mat-error *ngIf="secondFormGroup.get('precoPorHora')?.hasError('required')">
+                        O preço é obrigatório.
+                      </mat-error>
+                  </mat-form-field>
             </div>
+
+            <div>
+                <label>
+                    Categorias (pode selecionar várias)
+                  </label>
+                <mat-form-field class="font-nunito" appearance="outline">
+                <mat-label>Categorias</mat-label>
+                    <mat-select formControlName="idCategorias" multiple>
+
+                        <mat-option [value]="1">Matemática</mat-option>
+                        <mat-option [value]="2">Programação</mat-option>
+                      </mat-select>
+                <mat-error *ngIf="secondFormGroup.get('idCategorias')?.hasError('required')">
+                        Selecione pelo menos uma categoria.
+                      </mat-error>
+                  </mat-form-field>
+            </div>
+          </div>
           <br>
           <div>
             <button mat-raised-button matStepperNext class="btn-login  color-white font-32px"
@@ -164,9 +193,9 @@
 
           <br>
           <div>
-            <button mat-raised-button matStepperNext class="btn-login color-white font-32px"
-              (click)="criarConta()">Crie sua conta</button>
-            </div>
+            <button mat-raised-button matStepperNext class="btn-login color-white font-32px" (click)="criarConta()">Crie
+              sua conta</button>
+          </div>
 
         </form>
       </section>
