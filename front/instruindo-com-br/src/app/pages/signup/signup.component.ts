@@ -17,24 +17,15 @@ export class SignupComponent implements OnInit {
 
   email = new FormControl('', [Validators.required, Validators.email]);
 
-  userType: string;
-  studentType: string;
-  selectedOption: string;
-  educationLevel: string;
-
   firstFormGroup!: FormGroup;
   secondFormGroup!: FormGroup;
   thirdFormGroup!: FormGroup;
   formValues: any;
 
-
-
-
   getErrorMessage() {
     if (this.email.hasError('required')) {
       return 'Você deve digitar seu email';
     }
-
     return this.email.hasError('email') ? 'Esse email não é válido' : '';
   }
 
@@ -44,12 +35,7 @@ export class SignupComponent implements OnInit {
     private authService: AuthService,
     private formBuilder: FormBuilder,
     private router: Router
-  ) {
-    this.userType = '';
-    this.studentType = '';
-    this.selectedOption = '';
-    this.educationLevel = '';
-  }
+  ) { }
 
   ngOnInit() {
     this.headerService.showSearchBar = false;
@@ -74,49 +60,79 @@ export class SignupComponent implements OnInit {
     this.thirdFormGroup = this.formBuilder.group({
       summary: ['', Validators.required]
     });
-
   }
 
+  criarConta() {
+    if (this.firstFormGroup.invalid || this.secondFormGroup.invalid) {
+      this.firstFormGroup.markAllAsTouched();
+      this.secondFormGroup.markAllAsTouched();
+      console.error('Formulário (Passo 1 ou 2) inválido.');
+      return;
+    }
 
-  criarConta(){
+    const userType = this.secondFormGroup.get('userType')?.value;
+    if (!userType) {
+      console.error('Tipo de usuário (aluno/professor) não foi selecionado.');
+      return;
+    }
 
-    if (this.firstFormGroup.valid && this.secondFormGroup.valid && this.thirdFormGroup.valid) {
-      this.formValues = {
-        name: this.firstFormGroup.get('name')?.value,
-        birthDate: this.secondFormGroup.get('birthDate')?.value,
-        email: this.firstFormGroup.get('email')?.value,
-        password: this.firstFormGroup.get('password')?.value,
-        userType: this.secondFormGroup.get('userType')?.value,
-        educationLevel: this.secondFormGroup.get('educationLevel')?.value
+    const form1 = this.firstFormGroup.value;
+    let payload: any;
+    let cadastroSubscription: any;
+
+    if (userType.toUpperCase() === 'ALUNO') {
+      payload = {
+        nome: form1.name,
+        email: form1.email,
+        senha: form1.password
       };
 
-      console.log(this.formValues);
+      console.log('Payload Aluno a ser enviado (Limpo):', payload);
+      cadastroSubscription = this.signupService.cadastrarAluno(payload);
 
-      this.signupService.enviarDados(this.formValues).subscribe(
-        (response: any) => {
-          console.log(response);
-          // Realizar login automático após o cadastro
-          this.authService.login({
-            email: this.formValues.email,
-            senha: this.formValues.password
-          }).subscribe(
-            (loginResponse: any) => {
-              console.log(loginResponse);
-              localStorage.setItem('token', loginResponse.token);
-              this.authService.setAuthenticated(true); // Definir o usuário como autenticado
-              this.router.navigate(['painel']);
-            },
-            error => {
-              console.error('Erro no login automático:', error);
-            }
-          );
-        },
-        error => {
-          console.error('Erro no cadastro:', error);
-        }
-      );
+    } else if (userType.toUpperCase() === 'PROFESSOR') {
+      // (Aqui está o código antigo que ainda falhará para professor,
+      // mas o fluxo de ALUNO está correto)
+      console.error('CADASTRO DE PROFESSOR VAI FALHAR.');
+      console.error('O DTO exige "idCategorias" e "precoPorHora", que não estão no formulário.');
 
+      payload = {
+        nome: form1.name,
+        email: form1.email,
+        senha: form1.password,
+        idCategorias: [],
+        precoPorHora: 0
+      };
+      cadastroSubscription = this.signupService.cadastrarProfessor(payload);
+
+    } else {
+      console.error('Tipo de usuário desconhecido:', userType);
+      return;
     }
-  }
 
+    cadastroSubscription.subscribe({
+      next: (response: any) => {
+        console.log('Cadastro bem-sucedido:', response);
+
+        this.authService.login({
+          email: payload.email,
+          senha: payload.senha // Correto: "senha"
+        }).subscribe({
+          next: (loginResponse: any) => {
+            console.log('Login automático bem-sucedido:', loginResponse);
+            localStorage.setItem('token', loginResponse.token);
+            this.authService.setAuthenticated(true);
+            this.router.navigate(['painel']);
+          },
+          error: (loginErr: any) => {
+            console.error('Erro no login automático:', loginErr);
+            this.router.navigate(['/login']);
+          }
+        });
+      },
+      error: (cadastroErr: any) => {
+        console.error('Erro no cadastro (verifique o "error" abaixo):', cadastroErr);
+      }
+    });
+  }
 }

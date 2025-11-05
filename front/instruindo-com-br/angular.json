@@ -64,7 +64,12 @@
               "buildTarget": "instruindo-com-br:build:production"
             },
             "development": {
+<<<<<<< Updated upstream
               "buildTarget": "instruindo-com-br:build:development"
+=======
+              "browserTarget": "instruindo-com-br:build:development",
+              "port": 4200
+>>>>>>> Stashed changes
             }
           },
           "defaultConfiguration": "development"
