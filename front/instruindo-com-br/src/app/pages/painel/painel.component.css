@@ -172,3 +172,29 @@
   flex-shrink: 0;
   /* Impede que o botão encolha */
 }
+
+/* Estilos para o formulário de Relatório (RF15) */
+.relatorio-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 15px;
+  align-items: flex-start;
+}
+
+/* NOVO: Container para os botões */
+.relatorio-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+  /* Garante alinhamento */
+}
+
+.relatorio-form-grid .relatorio-actions button {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.relatorio-form-grid button {
+  height: 56px;
+}

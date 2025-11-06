@@ -10,6 +10,7 @@ import { MatCalendarCellCssClasses } from '@angular/material/datepicker';
 import { forkJoin, Observable } from 'rxjs';
 import { HistoricoService } from 'src/app/service/historico.service';
 import { AvaliacaoModalComponent } from './avaliacao-modal/avaliacao-modal.component';
+import { RelatorioService } from 'src/app/service/relatorio.service';
 
 @Component({
   selector: 'app-painel',
@@ -49,6 +50,11 @@ export class PainelComponent implements OnInit {
   public historicoAulas: any[] = [];
   public isLoadingHistorico: boolean = true;
 
+  public relatorioForm: FormGroup;
+  public relatorioData: any = null;
+  public isLoadingRelatorio: boolean = false;
+  public relatorioPesquisado: boolean = false;
+
   public options: FormGroup;
 
   constructor(
@@ -58,6 +64,7 @@ export class PainelComponent implements OnInit {
     private agendaService: AgendaService,
     private perfilService: PerfilService,
     private historicoService: HistoricoService,
+    private relatorioService: RelatorioService,
     public dialog: MatDialog
   ) {
 
@@ -82,6 +89,11 @@ export class PainelComponent implements OnInit {
     });
 
     this.options = this.fb.group({ bottom: 0, fixed: false, top: 0 });
+
+    this.relatorioForm = this.fb.group({
+      dataInicio: ['', Validators.required],
+      dataFim: ['', Validators.required],
+    });
   }
 
   ngOnInit(): void {
@@ -139,7 +151,7 @@ export class PainelComponent implements OnInit {
       (error) => {
         console.error('Erro ao buscar solicitações:', error);
         this.solicitacoes = [];
-        this.isLoadingSolicitacoes = false; 
+        this.isLoadingSolicitacoes = false;
       }
     );
   }
@@ -391,6 +403,39 @@ export class PainelComponent implements OnInit {
 
   get diasFormArray() {
     return this.disponibilidadeForm.get('dias') as FormArray;
+  }
+
+  gerarRelatorio(): void {
+    if (this.relatorioForm.invalid) {
+      this.relatorioForm.markAllAsTouched();
+      return;
+    }
+
+    this.isLoadingRelatorio = true;
+    this.relatorioData = null;
+    this.relatorioPesquisado = false;
+
+    const { dataInicio, dataFim } = this.relatorioForm.value;
+
+    this.relatorioService.getRelatorioAgendamentos(dataInicio, dataFim).subscribe(
+      (response: any[]) => {
+        this.relatorioData = response;
+        this.isLoadingRelatorio = false;
+        this.relatorioPesquisado = true;
+        console.log('Relatório Gerado:', response);
+      },
+      (error) => {
+        console.error('Erro ao gerar relatório:', error);
+        this.isLoadingRelatorio = false;
+        this.relatorioPesquisado = true;
+      }
+    );
+  }
+
+  limparRelatorio(): void {
+    this.relatorioForm.reset();
+    this.relatorioData = null;
+    this.relatorioPesquisado = false;
   }
 
 

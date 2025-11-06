@@ -154,9 +154,9 @@
         <br>
         <p>RF-XX: Funcionalidade de Mensagens (Chat) - A ser implementada.</p>
       </mat-tab>
+
       <mat-tab label="Histórico de Aulas">
         <br>
-
         <div *ngIf="isLoadingHistorico" class="loading-container">
           <mat-spinner diameter="50"></mat-spinner>
           <p>A carregar histórico de aulas...</p>
@@ -180,9 +180,7 @@
               </span>
 
               <div class="acao-historico">
-
-                <button *ngIf="!aula.avaliacaoAluno" mat-flat-button color="primary"
-                  (click)="abrirModalAvaliacao(aula)">
+                <button *ngIf="!aula.avaliacaoAluno" mat-flat-button color="primary" (click)="abrirModalAvaliacao(aula)">
                   Avaliar
                 </button>
 
@@ -195,6 +193,7 @@
           </mat-list>
         </div>
       </mat-tab>
+
     </mat-tab-group>
 
     <mat-tab-group animationDuration="5ms" fitInkBarToContent *ngIf="userRole === 'ROLE_PROFESSOR'">
@@ -318,6 +317,66 @@
             </div>
           </div>
 
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Relatórios" *ngIf="userRole === 'ROLE_PROFESSOR'">
+        <br>
+        <div class="relatorio-container">
+          <h3>Relatório de Agendamentos</h3>
+          <p>Selecione o período para gerar o relatório de aulas concluídas e faturamento.</p>
+
+          <form [formGroup]="relatorioForm" (ngSubmit)="gerarRelatorio()" class="relatorio-form-grid">
+
+            <mat-form-field appearance="outline">
+              <mat-label>Data de Início</mat-label>
+              <input matInput type="date" formControlName="dataInicio">
+              <mat-error *ngIf="relatorioForm.get('dataInicio')?.hasError('required')">Obrigatório.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Data de Fim</mat-label>
+              <input matInput type="date" formControlName="dataFim">
+              <mat-error *ngIf="relatorioForm.get('dataFim')?.hasError('required')">Obrigatório.</mat-error>
+            </mat-form-field>
+
+            <div class="relatorio-actions">
+              <button mat-raised-button color="accent" type="submit"
+                [disabled]="relatorioForm.invalid || isLoadingRelatorio">
+                <mat-spinner *ngIf="isLoadingRelatorio" diameter="20" color="accent"></mat-spinner>
+                <span *ngIf="!isLoadingRelatorio">Gerar Relatório</span>
+              </button>
+              <button mat-button type="button" (click)="limparRelatorio()">
+                Limpar
+              </button>
+            </div>
+          </form>
+
+          <hr>
+
+          <div *ngIf="!isLoadingRelatorio && relatorioData && relatorioData.totalAulasConfirmadas > 0">
+
+            <h4>Resumo do Período:</h4>
+            <mat-card>
+              <mat-card-content>
+                <p><strong>Aulas Confirmadas:</strong> {{ relatorioData.totalAulasConfirmadas }}</p>
+                <p><strong>Faturamento Estimado:</strong> R$ {{ relatorioData.faturamentoEstimado | number:'1.2-2' }}
+                </p>
+
+                <p class="data-periodo">
+                  (De: {{ relatorioForm.get('dataInicio')?.value | date:'shortDate' }}
+                  até: {{ relatorioForm.get('dataFim')?.value | date:'shortDate' }})
+                </p>
+              </mat-card-content>
+            </mat-card>
+
+            <hr>
+          </div>
+
+          <div
+            *ngIf="relatorioPesquisado && !isLoadingRelatorio && (!relatorioData || relatorioData.totalAulasConfirmadas === 0)">
+            <p>Nenhuma aula encontrada no período selecionado. Tente datas diferentes.</p>
+          </div>
         </div>
       </mat-tab>
 
