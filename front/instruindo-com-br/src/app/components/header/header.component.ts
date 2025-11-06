@@ -11,8 +11,6 @@ import { HeaderService } from 'src/app/service/header.service';
 })
 export class HeaderComponent {
 
-
-
   @ViewChild(MatMenuTrigger)
   trigger!: MatMenuTrigger;
 

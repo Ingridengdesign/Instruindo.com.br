@@ -70,8 +70,12 @@
       <mat-tab label="Pedidos" *ngIf="userRole === 'ROLE_PROFESSOR'">
         <br>
         <div *ngIf="isLoadingSolicitacoes" class="loading-container">
-          <mat-spinner diameter="50"></mat-spinner>
-          <p>A carregar solicitações...</p>
+          <mat-spinner *ngIf="isLoadingSolicitacoes" diameter="30"></mat-spinner>
+
+          <div *ngIf="!isLoadingSolicitacoes && solicitacoes.length > 0">
+          </div>
+          <div *ngIf="!isLoadingSolicitacoes && solicitacoes.length === 0" class="empty-state">
+          </div>
         </div>
         <div *ngIf="!isLoadingSolicitacoes && solicitacoes.length === 0" class="empty-state">
           <p>Nenhuma solicitação de aula pendente. Bom trabalho!</p>
@@ -99,7 +103,51 @@
 
       <mat-tab label="Minhas Solicitações" *ngIf="userRole === 'ROLE_ALUNO'">
         <br>
-        <p>TODO: Aqui o ALUNO verá as suas solicitações (pendentes, aceites, etc.)</p>
+        <div class="tab-content-container">
+
+          <mat-spinner *ngIf="isLoadingSolicitacoes" diameter="30"></mat-spinner>
+          <div *ngIf="!isLoadingSolicitacoes && solicitacoes.length > 0">
+            <p class="section-title">Acompanhe o status dos seus pedidos de aula:</p>
+
+            <div class="lista-itens">
+              <mat-card *ngFor="let solicitacao of solicitacoes" class="card-item">
+                <mat-card-header>
+                  <mat-card-title>Professor: {{ solicitacao.nomeProfessor }}</mat-card-title>
+                  <mat-card-subtitle>ID Pedido: #{{ solicitacao.idSolicitacao }}</mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content>
+
+                  <p>
+                    <strong>Solicitado em:</strong>
+                    {{ solicitacao.dataSolicitacao[2] }}/{{ solicitacao.dataSolicitacao[1] }}/{{
+                    solicitacao.dataSolicitacao[0] }}
+                    às {{ solicitacao.dataSolicitacao[3] }}:{{ solicitacao.dataSolicitacao[4] }}
+                  </p>
+
+                  <p>
+                    <strong>Status:</strong>
+                    <mat-chip-listbox>
+                      <mat-chip [color]="getChipColor(solicitacao.status)" selected>
+                        {{ solicitacao.status }}
+                      </mat-chip>
+                    </mat-chip-listbox>
+                  </p>
+
+                  <p *ngIf="solicitacao.detalhes" class="detalhes-aluno">
+                    **Detalhes do pedido:** <br>{{ solicitacao.detalhes }}
+                  </p>
+
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </div>
+
+          <div *ngIf="!isLoadingSolicitacoes && solicitacoes.length === 0" class="empty-state">
+            <mat-icon>inbox</mat-icon>
+            <p>Você ainda não enviou nenhum pedido de aula. Encontre um professor e solicite a sua primeira aula!</p>
+          </div>
+
+        </div>
       </mat-tab>
 
       <mat-tab label="Mensagens">
@@ -133,7 +181,8 @@
 
               <div class="acao-historico">
 
-                <button *ngIf="!aula.avaliacaoAluno" mat-flat-button color="primary" (click)="abrirModalAvaliacao(aula)">
+                <button *ngIf="!aula.avaliacaoAluno" mat-flat-button color="primary"
+                  (click)="abrirModalAvaliacao(aula)">
                   Avaliar
                 </button>
 

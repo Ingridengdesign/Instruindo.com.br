@@ -11,15 +11,21 @@ export class AuthInterceptorInterceptor implements HttpInterceptor {
 
     const token = localStorage.getItem('token');
 
-    if (token) {
-      // Clona a requisição e adiciona o header de Authorization
-      const clonedRequest = request.clone({
-        headers: request.headers.set('Authorization', `Bearer ${token}`)
-      });
-      return next.handle(clonedRequest);
+    if (!request.url.includes('/public/')) {
+
+      // Se NÃO for pública, procuramos o token
+      const token = localStorage.getItem('token');
+
+      if (token) {
+        // E anexamo-lo (a nossa lógica antiga)
+        const clonedRequest = request.clone({
+          headers: request.headers.set('Authorization', `Bearer ${token}`)
+        });
+        return next.handle(clonedRequest);
+      }
+
     }
 
-    // Se não houver token, deixa a requisição passar (para login/cadastro)
     return next.handle(request);
   }
 }

@@ -1,15 +1,13 @@
 import { MatDialog } from '@angular/material/dialog';
-// src/app/pages/painel/painel.component.ts
-// (VERSÃO FINAL E COMPLETA - O "MAESTRO")
 
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { AuthService } from 'src/app/service/auth-service.service';
 import { SolicitacaoService } from 'src/app/service/solicitacao.service';
 import { AgendaService } from 'src/app/service/agenda.service';
-import { PerfilService } from 'src/app/service/perfil.service'; // (RF13)
+import { PerfilService } from 'src/app/service/perfil.service';
 import { MatCalendarCellCssClasses } from '@angular/material/datepicker';
-import { forkJoin, Observable } from 'rxjs'; // (Importa Observable)
+import { forkJoin, Observable } from 'rxjs';
 import { HistoricoService } from 'src/app/service/historico.service';
 import { AvaliacaoModalComponent } from './avaliacao-modal/avaliacao-modal.component';
 
@@ -20,16 +18,14 @@ import { AvaliacaoModalComponent } from './avaliacao-modal/avaliacao-modal.compo
 })
 export class PainelComponent implements OnInit {
 
-  // --- Propriedades do Perfil (RF13) ---
+
   public perfilForm: FormGroup;
   public hidePassword = true;
 
-  // --- Propriedades do Painel (Role e Pedidos RF09) ---
   public userRole: string = 'DESCONHECIDO';
   public solicitacoes: any[] = [];
   public isLoadingSolicitacoes: boolean = true;
 
-  // --- Propriedades da Agenda (RF14) ---
   public disponibilidade: any[] = [];
   public aulasConfirmadas: any[] = [];
   public isLoadingAgenda: boolean = true;
@@ -50,7 +46,6 @@ export class PainelComponent implements OnInit {
     { id: 2, nome: 'Programação' }
   ];
 
-  // 2. NOVAS Propriedades para HISTÓRICO (RF11/12)
   public historicoAulas: any[] = [];
   public isLoadingHistorico: boolean = true;
 
@@ -65,7 +60,7 @@ export class PainelComponent implements OnInit {
     private historicoService: HistoricoService,
     public dialog: MatDialog
   ) {
-    // 4. Inicializamos todos os formulários
+
     this.perfilForm = this.fb.group({
       nome: ['', Validators.required], email: [{ value: '', disabled: true }], novaSenha: [''],
       idCategorias: [[]], precoPorHora: [null], profileStatement: ['']
@@ -92,36 +87,63 @@ export class PainelComponent implements OnInit {
   ngOnInit(): void {
     this.userRole = this.authService.getRole();
     this.carregarPerfil();
-    this.carregarHistorico(); // 5. NOVO: Carregamos o histórico
+    this.carregarHistorico();
 
     if (this.userRole === 'ROLE_PROFESSOR') {
-      this.carregarSolicitacoesProfessor(); // (RF09)
-      this.carregarAgendaProfessor(); // (RF14)
+      this.carregarSolicitacoes();
+      this.carregarAgendaProfessor();
     } else if (this.userRole === 'ROLE_ALUNO') {
-      // TODO: Carregar solicitações DO ALUNO
-      this.isLoadingSolicitacoes = false;
+      this.carregarSolicitacoes();
       this.isLoadingAgenda = false;
     } else {
+
       this.isLoadingSolicitacoes = false;
       this.isLoadingAgenda = false;
     }
   }
 
-  // --- MÉTODOS DE SOLICITAÇÃO (RF09) ---
 
-  carregarSolicitacoesProfessor(): void {
+  // ... (encontre o método carregarSolicitacoesProfessor) ...
+
+  // --- NOVO MÉTODO UNIFICADO (RF09 e Solicitações do Aluno) ---
+  carregarSolicitacoes(): void {
+
+    let obsSolicitacoes: Observable<any>;
+
+    // 1. Decidir qual API chamar: Professor ou Aluno
+    if (this.userRole === 'ROLE_PROFESSOR') {
+      obsSolicitacoes = this.solicitacaoService.getSolicitacoesProfessor();
+    } else if (this.userRole === 'ROLE_ALUNO') {
+      obsSolicitacoes = this.solicitacaoService.getSolicitacoesAluno(); // Novo endpoint
+    } else {
+      this.isLoadingSolicitacoes = false;
+      return;
+    }
+
     this.isLoadingSolicitacoes = true;
-    this.solicitacaoService.getSolicitacoesProfessor().subscribe(
+
+
+    obsSolicitacoes.subscribe(
       (response: any[]) => {
+
         const solicitacoesFormatadas = response.map(sol => this.formatarDatasArray(sol.dataSolicitacao, sol));
-        this.solicitacoes = solicitacoesFormatadas.filter(sol => sol.status === 'PENDENTE');
+
+        if (this.userRole === 'ROLE_PROFESSOR') {
+          this.solicitacoes = solicitacoesFormatadas.filter(sol => sol.status === 'PENDENTE');
+        } else {
+          this.solicitacoes = solicitacoesFormatadas;
+        }
+
         this.isLoadingSolicitacoes = false;
-      }, (error) => {
+      },
+      (error) => {
         console.error('Erro ao buscar solicitações:', error);
-        this.isLoadingSolicitacoes = false;
+        this.solicitacoes = [];
+        this.isLoadingSolicitacoes = false; 
       }
     );
   }
+
 
   responder(id: number, acao: 'ACEITAR' | 'RECUSAR'): void {
     this.solicitacaoService.responderSolicitacao(id, acao).subscribe(
@@ -134,7 +156,6 @@ export class PainelComponent implements OnInit {
     );
   }
 
-  // --- MÉTODOS DE AGENDA (RF14) ---
 
   carregarAgendaProfessor(): void {
     this.isLoadingAgenda = true;
@@ -192,7 +213,6 @@ export class PainelComponent implements OnInit {
     );
   }
 
-  // --- MÉTODOS DE BLOQUEIO (RF14) ---
 
   criarBloqueio(): void {
     if (this.bloqueioForm.invalid) return this.bloqueioForm.markAllAsTouched();
@@ -229,11 +249,6 @@ export class PainelComponent implements OnInit {
     );
   }
 
-  // --- MÉTODOS DE PERFIL (RF13) ---
-
-  // src/app/pages/painel/painel.component.ts
-
-  // (Substitua o seu método 'carregarPerfil' por este)
   carregarPerfil(): void {
     this.perfilService.getPerfil().subscribe(
       (perfil) => {
@@ -331,13 +346,12 @@ export class PainelComponent implements OnInit {
       obsHistorico = this.historicoService.getHistoricoAluno();
     } else {
       this.isLoadingHistorico = false;
-      return; // Não faz nada se o role for desconhecido
+      return;
     }
 
     obsHistorico.subscribe(
       (response: any[]) => {
-        // "Limpamos" as datas, assumindo que o backend envia o array "feio"
-        // TODO: Verifique o nome real do campo de data no log (ex: 'dataHoraAula')
+
         this.historicoAulas = response.map(aula =>
           this.formatarDatasArray(aula.dataHoraAula, aula, 'dataHoraAula')
         );
@@ -351,50 +365,35 @@ export class PainelComponent implements OnInit {
     );
   }
 
-  /**
-   * (RF11/12 - Parte 2)
-   * Chamado pelo botão "Avaliar"
-   */
-  // src/app/pages/painel/painel.component.ts
 
-  // (Substitua o seu método 'abrirModalAvaliacao' por este)
   abrirModalAvaliacao(aula: any): void {
     console.log('Abrindo modal para avaliar a aula:', aula);
 
-    // ATENÇÃO: Verifique o nome do ID da aula no seu log "Histórico"
-    // (É 'idAula', 'idAgendamento' ou 'id'?)
-    const idAulaParaAvaliar = aula.idAula; // <-- Verifique este nome
+    const idAulaParaAvaliar = aula.idAula;
 
     const dialogRef = this.dialog.open(AvaliacaoModalComponent, {
       width: '450px',
       data: {
         idAula: idAulaParaAvaliar,
 
-        // --- A CORREÇÃO ESTÁ AQUI ---
-        // A propriedade DEVE ser 'userRole' (como o modal espera)
-        // e não 'role' (como eu escrevi antes)
         userRole: this.userRole
-        // -------------------------
+
       }
     });
 
     dialogRef.afterClosed().subscribe(sucesso => {
       if (sucesso) {
-        // Se a avaliação foi enviada (o modal devolveu 'true'),
-        // recarregamos o histórico.
+
         this.carregarHistorico();
       }
     });
   }
 
-  // --- MÉTODOS AUXILIARES (Helpers) ---
-
-  // (Helper para o formulário de agenda)
   get diasFormArray() {
     return this.disponibilidadeForm.get('dias') as FormArray;
   }
 
-  // (Helper para o formulário de agenda)
+
   private preencherFormularioDisponibilidade(disponibilidades: any[]): void {
     const diasControls = this.diasFormArray.controls as FormGroup[];
     diasControls.forEach(control => control.patchValue({ ativo: false, horaInicio: '', horaFim: '' }));
@@ -412,7 +411,7 @@ export class PainelComponent implements OnInit {
     }
   }
 
-  // (Helper para o calendário do professor)
+
   dateClassAulas = (date: Date): MatCalendarCellCssClasses => {
     const dataString = this.formatarData(date);
     if (this.diasComAulas.has(dataString)) {
@@ -421,7 +420,7 @@ export class PainelComponent implements OnInit {
     return '';
   }
 
-  // (Helper para o calendário do professor)
+
   onDiaCalendarioSelecionado(data: Date | null): void {
     if (!data) {
       this.aulasDoDiaSelecionado = [];
@@ -434,9 +433,7 @@ export class PainelComponent implements OnInit {
     });
   }
 
-  // --- "Tradutores" de Formato ---
 
-  // (Usado para formatar datas para o calendário e 'onDiaCalendarioSelecionado')
   private formatarData(date: Date): string {
     if (!date) { return ''; }
     const y = date.getFullYear();
@@ -445,7 +442,7 @@ export class PainelComponent implements OnInit {
     return `${y}-${m}-${d}`;
   }
 
-  // (Tradutor para preencher o formulário de agenda)
+
   private javaTimeToHtmlTime(javaTime: number[]): string {
     if (!javaTime || javaTime.length < 2) return '';
     const hora = javaTime[0].toString().padStart(2, '0');
@@ -453,19 +450,14 @@ export class PainelComponent implements OnInit {
     return `${hora}:${minuto}`;
   }
 
-  // (Tradutor para salvar o formulário de agenda)
+
   private htmlTimeToJavaTime(htmlTime: string): number[] {
     if (!htmlTime) return [0, 0];
     const [hora, minuto] = htmlTime.split(':').map(Number);
     return [hora, minuto];
   }
 
-  /**
-   * NOVO: Tradutor "Defensivo" de Datas
-   * Converte os 'arrays' de data "feios" do backend (ex: [2025, 11, 10, ...])
-   * para strings ISO que o DatePipe do Angular consegue ler.
-   * Usado para 'solicitacoes', 'aulasConfirmadas' e 'bloqueios'.
-   */
+
   private formatarDatasArray(
     dataValor: any,
     objetoInteiro: any,
@@ -477,15 +469,14 @@ export class PainelComponent implements OnInit {
     let dataLimpa = null;
     let dataFimLimpa = null;
 
-    // Processa a data de Início
+
     if (Array.isArray(dataValor) && dataValor.length >= 5) {
       const d = new Date(dataValor[0], dataValor[1] - 1, dataValor[2], dataValor[3], dataValor[4], (dataValor[5] || 0));
       if (!isNaN(d.getTime())) { dataLimpa = d.toISOString(); }
     } else if (typeof dataValor === 'string') {
-      dataLimpa = dataValor; // Já é ISO
+      dataLimpa = dataValor;
     }
 
-    // Processa a data de Fim (se existir, para o Bloqueio)
     if (dataValorFim) {
       if (Array.isArray(dataValorFim) && dataValorFim.length >= 5) {
         const d = new Date(dataValorFim[0], dataValorFim[1] - 1, dataValorFim[2], dataValorFim[3], dataValorFim[4], (dataValorFim[5] || 0));
@@ -495,11 +486,24 @@ export class PainelComponent implements OnInit {
       }
     }
 
-    // Retorna o objeto "limpo", substituindo os campos
+
     return {
       ...objetoInteiro,
       [campoData]: dataLimpa,
-      [campoDataFim]: dataFimLimpa ? dataFimLimpa : objetoInteiro[campoDataFim] // Só substitui se tivermos dataFim
+      [campoDataFim]: dataFimLimpa ? dataFimLimpa : objetoInteiro[campoDataFim]
     };
+  }
+
+  getChipColor(status: string): string {
+    switch (status) {
+      case 'ACEITA':
+        return 'primary';
+      case 'PENDENTE':
+        return 'accent';
+      case 'RECUSADA':
+        return 'warn';
+      default:
+        return '';
+    }
   }
 }

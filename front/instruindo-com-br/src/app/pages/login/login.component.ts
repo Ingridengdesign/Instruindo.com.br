@@ -22,6 +22,8 @@ export class LoginComponent {
 
   hide = true;
 
+  public mensagemErro: string | null = null;
+
 
   constructor(private headerService: HeaderService, private authService: AuthService, private router: Router, ) { }
 
@@ -43,9 +45,10 @@ export class LoginComponent {
           this.authService.setAuthenticated(true);
           this.router.navigate(['painel']);
         },
-        error => {
-          console.error('Erro no login:', error);
-        }
+      (error) => {
+        console.error('Erro no login:', error);
+        this.mensagemErro = 'Email ou senha incorretos.';
+      }
       );
   }
 

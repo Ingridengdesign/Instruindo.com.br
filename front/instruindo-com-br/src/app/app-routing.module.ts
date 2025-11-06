@@ -9,11 +9,15 @@ import { SignupComponent } from './pages/signup/signup.component';
 import { SearchComponent } from './pages/search/search.component';
 import { ModalComponent } from './pages/search/modal/modal.component';
 import { PainelComponent } from './pages/painel/painel.component';
+import { SolicitarResetComponent } from './pages/solicitar-reset/solicitar-reset.component';
+import { ResetarSenhaComponent } from './pages/resetar-senha/resetar-senha.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'login', component: LoginComponent },
   { path: 'signup', component: SignupComponent },
+  { path: 'solicitar-reset', component: SolicitarResetComponent },
+  { path: 'resetar-senha', component: ResetarSenhaComponent },
   { path: 'search', component: SearchComponent },
   {
     path: 'painel',

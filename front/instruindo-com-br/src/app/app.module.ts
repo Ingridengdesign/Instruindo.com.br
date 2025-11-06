@@ -54,6 +54,8 @@ import { ModalComponent } from './pages/search/modal/modal.component';
 import { MessageComponent } from './components/components/message/message.component';
 import { SignupService } from './service/signup.service';
 import { AvaliacaoModalComponent } from './pages/painel/avaliacao-modal/avaliacao-modal.component';
+import { SolicitarResetComponent } from './pages/solicitar-reset/solicitar-reset.component';
+import { ResetarSenhaComponent } from './pages/resetar-senha/resetar-senha.component';
 
 
 
@@ -73,7 +75,9 @@ import { AvaliacaoModalComponent } from './pages/painel/avaliacao-modal/avaliaca
     PainelComponent,
     ModalComponent,
     MessageComponent,
-    AvaliacaoModalComponent
+    AvaliacaoModalComponent,
+    SolicitarResetComponent,
+    ResetarSenhaComponent
   ],
   imports: [
     BrowserModule,

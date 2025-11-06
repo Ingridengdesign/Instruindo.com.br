@@ -25,6 +25,10 @@ export class SolicitacaoService {
     return this.http.get(url);
   }
 
+  getSolicitacoesAluno(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/solicitacoes/aluno`);
+  }
+
   responderSolicitacao(id: number, acao: 'ACEITAR' | 'RECUSAR'): Observable<any> {
     const url = `${this.baseUrl}/solicitacoes/${id}/responder`;
     const body = { acao: acao };

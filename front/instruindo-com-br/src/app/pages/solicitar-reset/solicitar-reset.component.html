@@ -1,0 +1,47 @@
+<app-header></app-header>
+
+<div class="reset-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Recuperar Senha</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <form *ngIf="!mensagemSucesso" [formGroup]="resetForm" (ngSubmit)="enviarSolicitacao()">
+
+        <p>Por favor, insira o seu email. Enviaremos um link para redefinir a sua senha.</p>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput formControlName="email" placeholder="seu@email.com">
+          <mat-icon matSuffix>email</mat-icon>
+          <mat-error *ngIf="email?.invalid && (email?.dirty || email?.touched)">
+            Por favor, insira um email válido.
+          </mat-error>
+        </mat-form-field>
+
+        <div *ngIf="mensagemErro" class="general-error">
+          {{ mensagemErro }}
+        </div>
+
+        <div class="action-button">
+          <mat-spinner *ngIf="isLoading" diameter="24"></mat-spinner>
+          <button *ngIf="!isLoading" mat-raised-button color="primary" type="submit" [disabled]="resetForm.invalid">
+            Enviar
+          </button>
+        </div>
+      </form>
+
+      <div *ngIf="mensagemSucesso" class="success-message">
+        <mat-icon>check_circle</mat-icon>
+        <h3>{{ mensagemSucesso }}</h3>
+        <p>Por favor, verifique a sua caixa de entrada (e spam).</p>
+        <a mat-stroked-button routerLink="/login">Voltar para o Login</a>
+      </div>
+
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<app-footer></app-footer>
