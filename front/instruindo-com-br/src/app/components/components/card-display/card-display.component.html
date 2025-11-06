@@ -1,11 +1,21 @@
-<mat-card appearance="outlined" class="card-display background-theme-light-5">
-  <div class="nome background-theme-light-5 font-nunito-700">Nome</div>
-  <img class="card-img" src="https://material.angular.io/assets/img/examples/shiba2.jpg"  alt="Image of a Shiba Inu" width="260" height="260">
+<mat-card appearance="outlined" class="card-display background-theme-light-5" *ngIf="professor">
+
+  <div class="nome background-theme-light-5 font-nunito-700">{{ professor.nome }}</div>
+
+  <img class="card-img" src="https://material.angular.io/assets/img/examples/shiba2.jpg" alt="Foto do Professor"
+    width="260" height="260">
+
   <div class="info font-24px font-nunito">
     <span>
-    <span class="material-symbols-rounded color-yellow-3 filter-icon">
-      star_rate
-    </span>4,5</span>
-    <span>Teste</span>
+      <span class="material-symbols-rounded color-yellow-3 filter-icon">
+        star_rate
+      </span>
+      {{ professor.mediaAvaliacao | number:'1.1-1' }}
+    </span>
+
+    <span>R$ {{ professor.precoPorHora | number:'1.2-2' }} / hora</span>
+
+    <span class_="categoria-chip">{{ professor.categorias?.[0] }}</span>
+
   </div>
 </mat-card>

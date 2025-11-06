@@ -37,10 +37,8 @@ export class HeaderComponent {
   }
 
   logout() {
-    // Chame a função de logout do serviço de autenticação
     this.authService.logout();
 
-    // Redirecione para a página inicial ou outra página adequada após o logout
     this.router.navigate(['/']);
   }
 

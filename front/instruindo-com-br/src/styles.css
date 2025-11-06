@@ -40,3 +40,17 @@ button{
   'GRAD' 0,
   'opsz' 48
 }
+
+/* Estilos para o Calendário (RF07) */
+.dia-disponivel {
+  background-color: #C8E6C9 !important;
+  /* Verde-claro */
+  border-radius: 50% !important;
+  font-weight: bold;
+}
+
+.mat-calendar-body-selected {
+  background-color: #007bff !important;
+  /* Azul (cor primária) */
+  color: white;
+}

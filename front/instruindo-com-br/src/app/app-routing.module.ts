@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
-import { AuthGuard } from './service/auth.guard'; // CORRETO
+import { AuthGuard } from './service/auth.guard';
 
 import { HomeComponent } from './pages/home/home.component';
 import { LoginComponent } from './pages/login/login.component';
@@ -18,7 +18,7 @@ const routes: Routes = [
   {
     path: 'painel',
     component: PainelComponent,
-    canActivate: [AuthGuard] // CORRETO
+    canActivate: [AuthGuard]
   },
   { path: 'modal', component: ModalComponent },
 ];

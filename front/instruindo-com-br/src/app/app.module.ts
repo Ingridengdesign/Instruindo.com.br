@@ -6,6 +6,9 @@ import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { AuthInterceptorInterceptor } from './service/auth-interceptor.interceptor';
+
 registerLocaleData(localePt);
 
 
@@ -31,7 +34,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatStepperModule } from '@angular/material/stepper';
-
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 
 import { FooterComponent } from './components/footer/footer.component';
@@ -89,10 +92,16 @@ import { SignupService } from './service/signup.service';
     MatTabsModule,
     MatPaginatorModule,
     MatDialogModule,
-    MatStepperModule
+    MatStepperModule,
+    MatProgressSpinnerModule
 
   ],
-  providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }, SignupService],
+  providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }, SignupService,
+  {
+    provide: HTTP_INTERCEPTORS,
+    useClass: AuthInterceptorInterceptor,
+    multi: true
+  }],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
