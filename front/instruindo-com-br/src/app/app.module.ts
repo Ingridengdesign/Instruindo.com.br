@@ -53,6 +53,7 @@ import { PainelComponent } from './pages/painel/painel.component';
 import { ModalComponent } from './pages/search/modal/modal.component';
 import { MessageComponent } from './components/components/message/message.component';
 import { SignupService } from './service/signup.service';
+import { AvaliacaoModalComponent } from './pages/painel/avaliacao-modal/avaliacao-modal.component';
 
 
 
@@ -72,6 +73,7 @@ import { SignupService } from './service/signup.service';
     PainelComponent,
     ModalComponent,
     MessageComponent,
+    AvaliacaoModalComponent
   ],
   imports: [
     BrowserModule,

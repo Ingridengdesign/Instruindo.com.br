@@ -1,0 +1,33 @@
+/* src/app/pages/painel/avaliacao-modal/avaliacao-modal.component.css */
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.estrelas-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.estrelas-container mat-icon {
+  font-size: 36px;
+  width: 36px;
+  height: 36px;
+  color: #FFC107;
+  /* Amarelo (cor de estrela) */
+  cursor: pointer;
+}
+
+.modal-loading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 10px;
+}

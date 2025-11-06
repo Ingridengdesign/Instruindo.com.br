@@ -1,3 +1,4 @@
+import { MatDialog } from '@angular/material/dialog';
 // src/app/pages/painel/painel.component.ts
 // (VERSÃO FINAL E COMPLETA - O "MAESTRO")
 
@@ -9,6 +10,8 @@ import { AgendaService } from 'src/app/service/agenda.service';
 import { PerfilService } from 'src/app/service/perfil.service'; // (RF13)
 import { MatCalendarCellCssClasses } from '@angular/material/datepicker';
 import { forkJoin, Observable } from 'rxjs'; // (Importa Observable)
+import { HistoricoService } from 'src/app/service/historico.service';
+import { AvaliacaoModalComponent } from './avaliacao-modal/avaliacao-modal.component';
 
 @Component({
   selector: 'app-painel',
@@ -34,26 +37,23 @@ export class PainelComponent implements OnInit {
   public bloqueios: any[] = [];
   public bloqueioForm: FormGroup;
   public aulasDoDiaSelecionado: any[] = [];
-
-  // --- Propriedades do Formulário de Agenda (RF14) ---
   public disponibilidadeForm: FormGroup;
   public diasDaSemana = [
-    { key: 'SUNDAY', nome: 'Domingo' },
-    { key: 'MONDAY', nome: 'Segunda-feira' },
-    { key: 'TUESDAY', nome: 'Terça-feira' },
-    { key: 'WEDNESDAY', nome: 'Quarta-feira' },
-    { key: 'THURSDAY', nome: 'Quinta-feira' },
-    { key: 'FRIDAY', nome: 'Sexta-feira' },
+    { key: 'SUNDAY', nome: 'Domingo' }, { key: 'MONDAY', nome: 'Segunda-feira' },
+    { key: 'TUESDAY', nome: 'Terça-feira' }, { key: 'WEDNESDAY', nome: 'Quarta-feira' },
+    { key: 'THURSDAY', nome: 'Quinta-feira' }, { key: 'FRIDAY', nome: 'Sexta-feira' },
     { key: 'SATURDAY', nome: 'Sábado' },
   ];
 
   public listaCategorias = [
     { id: 1, nome: 'Matemática' },
     { id: 2, nome: 'Programação' }
-    // (TODO: Adicione outras categorias se o seu H2 tiver)
   ];
 
-  // --- Propriedades do Sidenav (Layout) ---
+  // 2. NOVAS Propriedades para HISTÓRICO (RF11/12)
+  public historicoAulas: any[] = [];
+  public isLoadingHistorico: boolean = true;
+
   public options: FormGroup;
 
   constructor(
@@ -61,52 +61,38 @@ export class PainelComponent implements OnInit {
     private authService: AuthService,
     private solicitacaoService: SolicitacaoService,
     private agendaService: AgendaService,
-    private perfilService: PerfilService
+    private perfilService: PerfilService,
+    private historicoService: HistoricoService,
+    public dialog: MatDialog
   ) {
-    // 1. Formulário de Perfil (RF13)
+    // 4. Inicializamos todos os formulários
     this.perfilForm = this.fb.group({
-      nome: ['', Validators.required],
-      email: [{ value: '', disabled: true }],
-      novaSenha: [''],
-      idCategorias: [[]],
-      precoPorHora: [null],
-      profileStatement: ['']
+      nome: ['', Validators.required], email: [{ value: '', disabled: true }], novaSenha: [''],
+      idCategorias: [[]], precoPorHora: [null], profileStatement: ['']
     });
-    this.perfilForm.disable(); // Começa desabilitado
+    this.perfilForm.disable();
 
-    // 2. Formulário de Disponibilidade (RF14)
     this.disponibilidadeForm = this.fb.group({
       dias: this.fb.array(
         this.diasDaSemana.map(dia => this.fb.group({
-          idDisponibilidade: [null],
-          diaDaSemana: [dia.key],
-          nomeDia: [dia.nome],
-          ativo: [false],
-          horaInicio: [''],
-          horaFim: ['']
+          idDisponibilidade: [null], diaDaSemana: [dia.key], nomeDia: [dia.nome],
+          ativo: [false], horaInicio: [''], horaFim: ['']
         }))
       )
     });
 
-    // 3. Formulário de Bloqueio (RF14)
     this.bloqueioForm = this.fb.group({
-      dataBloqueio: ['', Validators.required],
-      horaInicioBloqueio: ['', Validators.required],
-      horaFimBloqueio: ['', Validators.required],
-      motivo: ['']
+      dataBloqueio: ['', Validators.required], horaInicioBloqueio: ['', Validators.required],
+      horaFimBloqueio: ['', Validators.required], motivo: ['']
     });
 
-    // 4. Formulário do Sidenav (Layout)
-    this.options = this.fb.group({
-      bottom: 0,
-      fixed: false,
-      top: 0,
-    });
+    this.options = this.fb.group({ bottom: 0, fixed: false, top: 0 });
   }
 
   ngOnInit(): void {
     this.userRole = this.authService.getRole();
-    this.carregarPerfil(); // (RF13)
+    this.carregarPerfil();
+    this.carregarHistorico(); // 5. NOVO: Carregamos o histórico
 
     if (this.userRole === 'ROLE_PROFESSOR') {
       this.carregarSolicitacoesProfessor(); // (RF09)
@@ -333,6 +319,72 @@ export class PainelComponent implements OnInit {
         console.error('Erro ao salvar perfil:', error);
       }
     );
+  }
+
+  carregarHistorico(): void {
+    this.isLoadingHistorico = true;
+    let obsHistorico: Observable<any>;
+
+    if (this.userRole === 'ROLE_PROFESSOR') {
+      obsHistorico = this.historicoService.getHistoricoProfessor();
+    } else if (this.userRole === 'ROLE_ALUNO') {
+      obsHistorico = this.historicoService.getHistoricoAluno();
+    } else {
+      this.isLoadingHistorico = false;
+      return; // Não faz nada se o role for desconhecido
+    }
+
+    obsHistorico.subscribe(
+      (response: any[]) => {
+        // "Limpamos" as datas, assumindo que o backend envia o array "feio"
+        // TODO: Verifique o nome real do campo de data no log (ex: 'dataHoraAula')
+        this.historicoAulas = response.map(aula =>
+          this.formatarDatasArray(aula.dataHoraAula, aula, 'dataHoraAula')
+        );
+        console.log('Histórico de aulas carregado (e formatado):', this.historicoAulas);
+        this.isLoadingHistorico = false;
+      },
+      (error) => {
+        console.error('Erro ao buscar histórico:', error);
+        this.isLoadingHistorico = false;
+      }
+    );
+  }
+
+  /**
+   * (RF11/12 - Parte 2)
+   * Chamado pelo botão "Avaliar"
+   */
+  // src/app/pages/painel/painel.component.ts
+
+  // (Substitua o seu método 'abrirModalAvaliacao' por este)
+  abrirModalAvaliacao(aula: any): void {
+    console.log('Abrindo modal para avaliar a aula:', aula);
+
+    // ATENÇÃO: Verifique o nome do ID da aula no seu log "Histórico"
+    // (É 'idAula', 'idAgendamento' ou 'id'?)
+    const idAulaParaAvaliar = aula.idAula; // <-- Verifique este nome
+
+    const dialogRef = this.dialog.open(AvaliacaoModalComponent, {
+      width: '450px',
+      data: {
+        idAula: idAulaParaAvaliar,
+
+        // --- A CORREÇÃO ESTÁ AQUI ---
+        // A propriedade DEVE ser 'userRole' (como o modal espera)
+        // e não 'role' (como eu escrevi antes)
+        userRole: this.userRole
+        // -------------------------
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(sucesso => {
+      if (sucesso) {
+        // Se a avaliação foi enviada (o modal devolveu 'true'),
+        // recarregamos o histórico.
+        this.carregarHistorico();
+      }
+    });
   }
 
   // --- MÉTODOS AUXILIARES (Helpers) ---
