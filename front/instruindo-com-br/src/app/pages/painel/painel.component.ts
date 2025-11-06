@@ -1,12 +1,14 @@
-
+// src/app/pages/painel/painel.component.ts
+// (VERSÃO FINAL E COMPLETA - O "MAESTRO")
 
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { AuthService } from 'src/app/service/auth-service.service';
 import { SolicitacaoService } from 'src/app/service/solicitacao.service';
 import { AgendaService } from 'src/app/service/agenda.service';
+import { PerfilService } from 'src/app/service/perfil.service'; // (RF13)
 import { MatCalendarCellCssClasses } from '@angular/material/datepicker';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs'; // (Importa Observable)
 
 @Component({
   selector: 'app-painel',
@@ -15,27 +17,25 @@ import { forkJoin } from 'rxjs';
 })
 export class PainelComponent implements OnInit {
 
-  user = {
-    name: 'Carregando...',
-    email: 'Carregando...',
-    profileStatement: 'Frase de perfil do usuário'
-  };
-  editing = false;
-  hide = true;
+  // --- Propriedades do Perfil (RF13) ---
+  public perfilForm: FormGroup;
+  public hidePassword = true;
 
+  // --- Propriedades do Painel (Role e Pedidos RF09) ---
   public userRole: string = 'DESCONHECIDO';
   public solicitacoes: any[] = [];
   public isLoadingSolicitacoes: boolean = true;
 
+  // --- Propriedades da Agenda (RF14) ---
   public disponibilidade: any[] = [];
   public aulasConfirmadas: any[] = [];
   public isLoadingAgenda: boolean = true;
   public diasComAulas: Set<string> = new Set<string>();
   public bloqueios: any[] = [];
   public bloqueioForm: FormGroup;
-
   public aulasDoDiaSelecionado: any[] = [];
 
+  // --- Propriedades do Formulário de Agenda (RF14) ---
   public disponibilidadeForm: FormGroup;
   public diasDaSemana = [
     { key: 'SUNDAY', nome: 'Domingo' },
@@ -47,14 +47,34 @@ export class PainelComponent implements OnInit {
     { key: 'SATURDAY', nome: 'Sábado' },
   ];
 
+  public listaCategorias = [
+    { id: 1, nome: 'Matemática' },
+    { id: 2, nome: 'Programação' }
+    // (TODO: Adicione outras categorias se o seu H2 tiver)
+  ];
+
+  // --- Propriedades do Sidenav (Layout) ---
   public options: FormGroup;
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
     private solicitacaoService: SolicitacaoService,
-    private agendaService: AgendaService
+    private agendaService: AgendaService,
+    private perfilService: PerfilService
   ) {
+    // 1. Formulário de Perfil (RF13)
+    this.perfilForm = this.fb.group({
+      nome: ['', Validators.required],
+      email: [{ value: '', disabled: true }],
+      novaSenha: [''],
+      idCategorias: [[]],
+      precoPorHora: [null],
+      profileStatement: ['']
+    });
+    this.perfilForm.disable(); // Começa desabilitado
+
+    // 2. Formulário de Disponibilidade (RF14)
     this.disponibilidadeForm = this.fb.group({
       dias: this.fb.array(
         this.diasDaSemana.map(dia => this.fb.group({
@@ -68,13 +88,15 @@ export class PainelComponent implements OnInit {
       )
     });
 
+    // 3. Formulário de Bloqueio (RF14)
     this.bloqueioForm = this.fb.group({
       dataBloqueio: ['', Validators.required],
       horaInicioBloqueio: ['', Validators.required],
       horaFimBloqueio: ['', Validators.required],
-      motivo:['']
+      motivo: ['']
     });
 
+    // 4. Formulário do Sidenav (Layout)
     this.options = this.fb.group({
       bottom: 0,
       fixed: false,
@@ -84,13 +106,13 @@ export class PainelComponent implements OnInit {
 
   ngOnInit(): void {
     this.userRole = this.authService.getRole();
-    this.user.email = this.authService.getUsername();
-    this.user.name = this.authService.getUsername();
+    this.carregarPerfil(); // (RF13)
 
     if (this.userRole === 'ROLE_PROFESSOR') {
-      this.carregarSolicitacoesProfessor();
-      this.carregarAgendaProfessor();
+      this.carregarSolicitacoesProfessor(); // (RF09)
+      this.carregarAgendaProfessor(); // (RF14)
     } else if (this.userRole === 'ROLE_ALUNO') {
+      // TODO: Carregar solicitações DO ALUNO
       this.isLoadingSolicitacoes = false;
       this.isLoadingAgenda = false;
     } else {
@@ -99,29 +121,16 @@ export class PainelComponent implements OnInit {
     }
   }
 
+  // --- MÉTODOS DE SOLICITAÇÃO (RF09) ---
+
   carregarSolicitacoesProfessor(): void {
     this.isLoadingSolicitacoes = true;
     this.solicitacaoService.getSolicitacoesProfessor().subscribe(
       (response: any[]) => {
-        const solicitacoesFormatadas = response.map(sol => {
-          const dataValor = sol.dataSolicitacao;
-          if (!dataValor) { return sol; }
-          if (Array.isArray(dataValor)) {
-            if (dataValor.length < 6 || dataValor[0] === null) {
-              return { ...sol, dataSolicitacao: null };
-            }
-            const dataConvertida = new Date(dataValor[0], dataValor[1] - 1, dataValor[2], dataValor[3], dataValor[4], dataValor[5]);
-            if (isNaN(dataConvertida.getTime())) {
-              return { ...sol, dataSolicitacao: null };
-            }
-            return { ...sol, dataSolicitacao: dataConvertida.toISOString() };
-          }
-          return sol;
-        });
+        const solicitacoesFormatadas = response.map(sol => this.formatarDatasArray(sol.dataSolicitacao, sol));
         this.solicitacoes = solicitacoesFormatadas.filter(sol => sol.status === 'PENDENTE');
         this.isLoadingSolicitacoes = false;
-      },
-      (error) => {
+      }, (error) => {
         console.error('Erro ao buscar solicitações:', error);
         this.isLoadingSolicitacoes = false;
       }
@@ -133,16 +142,14 @@ export class PainelComponent implements OnInit {
       (response) => {
         console.log('Resposta enviada:', response);
         this.solicitacoes = this.solicitacoes.filter(sol => sol.idSolicitacao !== id);
-      },
-      (error) => {
+      }, (error) => {
         console.error('Erro ao responder solicitação:', error);
       }
     );
   }
 
-  // src/app/pages/painel/painel.component.ts
+  // --- MÉTODOS DE AGENDA (RF14) ---
 
-  // (Substitua o seu método 'carregarAgendaProfessor' por este)
   carregarAgendaProfessor(): void {
     this.isLoadingAgenda = true;
     const obsDisponibilidade = this.agendaService.getDisponibilidade();
@@ -152,48 +159,20 @@ export class PainelComponent implements OnInit {
     forkJoin([obsDisponibilidade, obsAulasConfirmadas, obsBloqueios]).subscribe(
       ([disponibilidadeResponse, aulasResponse, bloqueiosResponse]: [any[], any[], any[]]) => {
 
-        // --- Lógica da Disponibilidade (Já funcionava) ---
+        // 1. Disponibilidade
         this.disponibilidade = disponibilidadeResponse;
         this.preencherFormularioDisponibilidade(this.disponibilidade);
 
-        // --- Lógica das Aulas Confirmadas (Já funcionava) ---
-        this.aulasConfirmadas = aulasResponse.map(aula => {
-          const dataValor = aula.dataHoraAula;
-          let dataLimpa = null;
-          if (Array.isArray(dataValor) && dataValor.length >= 6) {
-            const dataObj = new Date(dataValor[0], dataValor[1] - 1, dataValor[2], dataValor[3], dataValor[4], dataValor[5]);
-            if (!isNaN(dataObj.getTime())) { dataLimpa = dataObj.toISOString(); }
-          } else if (typeof dataValor === 'string') { dataLimpa = dataValor; }
-          return { ...aula, dataHoraAula: dataLimpa };
-        });
-        const dias = this.aulasConfirmadas.map(aula => aula.dataHoraAula ? aula.dataHoraAula.split('T')[0] : null).filter(d => d !== null) as string[];
+        // 2. Aulas Confirmadas (para "pintar")
+        this.aulasConfirmadas = aulasResponse.map(aula => this.formatarDatasArray(aula.dataHoraAula, aula, 'dataHoraAula'));
+        const dias = this.aulasConfirmadas
+          .map(aula => aula.dataHoraAula ? aula.dataHoraAula.split('T')[0] : null)
+          .filter(d => d !== null) as string[];
         this.diasComAulas = new Set(dias);
 
-        // --- A CORREÇÃO ESTÁ AQUI (Lógica dos Bloqueios) ---
-        // Vamos "limpar" os dados do bloqueio ANTES de os guardar
-        this.bloqueios = bloqueiosResponse.map(bloqueio => {
-          const inicioValor = bloqueio.dataHoraInicio;
-          const fimValor = bloqueio.dataHoraFim;
-          let inicioLimpo = null;
-          let fimLimpo = null;
-
-          if (Array.isArray(inicioValor) && inicioValor.length >= 5) { // [Y,M,D,H,M]
-            const dataObj = new Date(inicioValor[0], inicioValor[1] - 1, inicioValor[2], inicioValor[3], inicioValor[4]);
-            if (!isNaN(dataObj.getTime())) { inicioLimpo = dataObj.toISOString(); }
-          }
-          if (Array.isArray(fimValor) && fimValor.length >= 5) {
-            const dataObj = new Date(fimValor[0], fimValor[1] - 1, fimValor[2], fimValor[3], fimValor[4]);
-            if (!isNaN(dataObj.getTime())) { fimLimpo = dataObj.toISOString(); }
-          }
-
-          return {
-            ...bloqueio,
-            dataHoraInicio: inicioLimpo, // Substitui o array "feio"
-            dataHoraFim: fimLimpo       // Substitui o array "feio"
-          };
-        });
+        // 3. Bloqueios
+        this.bloqueios = bloqueiosResponse.map(b => this.formatarDatasArray(b.dataHoraInicio, b, 'dataHoraInicio', b.dataHoraFim, 'dataHoraFim'));
         console.log('Bloqueios carregados (e formatados):', this.bloqueios);
-        // --- FIM DA CORREÇÃO ---
 
         this.isLoadingAgenda = false;
       },
@@ -204,27 +183,172 @@ export class PainelComponent implements OnInit {
     );
   }
 
-  editProfile() {
-    this.editing = !this.editing;
-    if (this.editing) {
-      console.log('Editando perfil...');
+  salvarDisponibilidade(): void {
+    this.isLoadingAgenda = true;
+    const formValues = this.diasFormArray.value;
+    const payload = formValues
+      .filter((dia: any) => dia.ativo === true)
+      .map((diaAtivo: any) => ({
+        idDisponibilidade: diaAtivo.idDisponibilidade,
+        diaDaSemana: diaAtivo.diaDaSemana,
+        horaInicio: this.htmlTimeToJavaTime(diaAtivo.horaInicio),
+        horaFim: this.htmlTimeToJavaTime(diaAtivo.horaFim)
+      }));
+
+    this.agendaService.atualizarDisponibilidade(payload).subscribe(
+      (response) => {
+        console.log('Disponibilidade atualizada!', response);
+        this.carregarAgendaProfessor(); // Recarrega
+      }, (error) => {
+        console.error('Erro ao salvar disponibilidade:', error);
+        this.isLoadingAgenda = false;
+      }
+    );
+  }
+
+  // --- MÉTODOS DE BLOQUEIO (RF14) ---
+
+  criarBloqueio(): void {
+    if (this.bloqueioForm.invalid) return this.bloqueioForm.markAllAsTouched();
+
+    const form = this.bloqueioForm.value;
+    const dataHoraInicioISO = `${form.dataBloqueio}T${form.horaInicioBloqueio}:00`;
+    const dataHoraFimISO = `${form.dataBloqueio}T${form.horaFimBloqueio}:00`;
+
+    const payload = {
+      dataHoraInicio: dataHoraInicioISO,
+      dataHoraFim: dataHoraFimISO,
+      motivo: form.motivo
+    };
+
+    this.agendaService.criarBloqueio(payload).subscribe(
+      (response) => {
+        console.log('Bloqueio criado:', response);
+        this.bloqueioForm.reset();
+        this.carregarAgendaProfessor(); // Recarrega a lista
+      }, (error) => {
+        console.error('Erro ao criar bloqueio:', error);
+      }
+    );
+  }
+
+  apagarBloqueio(id: number): void {
+    this.agendaService.apagarBloqueio(id).subscribe(
+      (response) => {
+        console.log('Bloqueio apagado:', response);
+        this.carregarAgendaProfessor(); // Recarrega
+      }, (error) => {
+        console.error('Erro ao apagar bloqueio:', error);
+      }
+    );
+  }
+
+  // --- MÉTODOS DE PERFIL (RF13) ---
+
+  // src/app/pages/painel/painel.component.ts
+
+  // (Substitua o seu método 'carregarPerfil' por este)
+  carregarPerfil(): void {
+    this.perfilService.getPerfil().subscribe(
+      (perfil) => {
+        console.log('Perfil carregado:', perfil);
+
+        // 1. Começamos com os dados "crus"
+        const dadosParaFormulario = { ...perfil };
+
+        // 2. Verificamos se o perfil de Professor tem o array de 'categorias' (de Strings)
+        if (perfil.categorias && Array.isArray(perfil.categorias)) {
+
+          // 3. "Traduzimos" os Nomes (Strings) de volta para IDs (Numbers)
+          // (Ex: ["Matemática", "Programação"] -> [1, 2])
+          dadosParaFormulario.idCategorias = perfil.categorias.map((nomeCategoria: string) => {
+
+            // Procura na nossa "fonte da verdade"
+            const categoriaEncontrada = this.listaCategorias.find(
+              cat => cat.nome === nomeCategoria
+            );
+
+            // Se encontrou, retorna o ID; senão, retorna null
+            return categoriaEncontrada ? categoriaEncontrada.id : null;
+
+          }).filter((id: number | null) => id !== null); // Filtra os 'nulls'
+        }
+
+        // 4. Preenchemos o formulário com os dados "traduzidos"
+        // O 'idCategorias' agora é [1, 2], que o <mat-select> entende!
+        this.perfilForm.patchValue(dadosParaFormulario);
+      },
+      (error) => {
+        console.error('Erro ao carregar perfil:', error);
+        this.perfilForm.patchValue({ email: this.authService.getUsername() });
+      }
+    );
+  }
+
+  toggleEditProfile(): void {
+    if (this.perfilForm.disabled) {
+      this.perfilForm.enable();
+      this.perfilForm.get('email')?.disable();
     } else {
-      console.log('Salvando perfil...', this.user);
+      this.salvarPerfil();
     }
   }
 
+  salvarPerfil(): void {
+    if (this.perfilForm.invalid) return console.error('Formulário de perfil inválido.');
+
+    const formValues = this.perfilForm.getRawValue();
+
+    if (formValues.novaSenha === '' || formValues.novaSenha === null) {
+      delete formValues.novaSenha;
+    }
+    delete formValues.email;
+
+    let updateSubscription: Observable<any>;
+
+    if (this.userRole === 'ROLE_ALUNO') {
+      const payloadAluno = {
+        nome: formValues.nome,
+        novaSenha: formValues.novaSenha
+      };
+      updateSubscription = this.perfilService.updateAluno(payloadAluno);
+    } else if (this.userRole === 'ROLE_PROFESSOR') {
+      const payloadProfessor = {
+        nome: formValues.nome,
+        novaSenha: formValues.novaSenha,
+        idCategorias: formValues.idCategorias,
+        precoPorHora: formValues.precoPorHora
+      };
+      updateSubscription = this.perfilService.updateProfessor(payloadProfessor);
+    } else {
+      return console.error('Role desconhecido, não é possível salvar.');
+    }
+
+    updateSubscription.subscribe(
+      (response) => {
+        console.log('Perfil atualizado com sucesso!', response);
+        this.perfilForm.disable(); // Desabilita o formulário de novo
+      },
+      (error) => {
+        console.error('Erro ao salvar perfil:', error);
+      }
+    );
+  }
+
+  // --- MÉTODOS AUXILIARES (Helpers) ---
+
+  // (Helper para o formulário de agenda)
   get diasFormArray() {
     return this.disponibilidadeForm.get('dias') as FormArray;
   }
 
+  // (Helper para o formulário de agenda)
   private preencherFormularioDisponibilidade(disponibilidades: any[]): void {
     const diasControls = this.diasFormArray.controls as FormGroup[];
     diasControls.forEach(control => control.patchValue({ ativo: false, horaInicio: '', horaFim: '' }));
 
     for (const dispo of disponibilidades) {
-      const diaControl = diasControls.find(
-        (c) => c.value.diaDaSemana === dispo.diaDaSemana
-      );
+      const diaControl = diasControls.find(c => c.value.diaDaSemana === dispo.diaDaSemana);
       if (diaControl) {
         diaControl.patchValue({
           idDisponibilidade: dispo.idDisponibilidade,
@@ -236,103 +360,7 @@ export class PainelComponent implements OnInit {
     }
   }
 
-  private javaTimeToHtmlTime(javaTime: number[]): string {
-    if (!javaTime || javaTime.length < 2) return '';
-    const hora = javaTime[0].toString().padStart(2, '0');
-    const minuto = javaTime[1].toString().padStart(2, '0');
-    return `${hora}:${minuto}`;
-  }
-
-  private htmlTimeToJavaTime(htmlTime: string): number[] {
-    if (!htmlTime) return [0, 0];
-    const [hora, minuto] = htmlTime.split(':').map(Number);
-    return [hora, minuto];
-  }
-
-  salvarDisponibilidade(): void {
-    console.log('A salvar disponibilidade...');
-    this.isLoadingAgenda = true;
-
-    const formValues = this.diasFormArray.value;
-    const payload = formValues
-      .filter((dia: any) => dia.ativo === true)
-      .map((diaAtivo: any) => {
-        return {
-          idDisponibilidade: diaAtivo.idDisponibilidade,
-          diaDaSemana: diaAtivo.diaDaSemana,
-          horaInicio: this.htmlTimeToJavaTime(diaAtivo.horaInicio),
-          horaFim: this.htmlTimeToJavaTime(diaAtivo.horaFim)
-        };
-      });
-
-    console.log('Enviando DTO de Disponibilidade:', payload);
-
-    this.agendaService.atualizarDisponibilidade(payload).subscribe(
-      (response) => {
-        console.log('Disponibilidade atualizada!', response);
-        this.carregarAgendaProfessor();
-      },
-      (error) => {
-        console.error('Erro ao salvar disponibilidade:', error);
-        this.isLoadingAgenda = false;
-      }
-    );
-  }
-
-  criarBloqueio(): void {
-    if (this.bloqueioForm.invalid) {
-      this.bloqueioForm.markAllAsTouched();
-      return;
-    }
-
-    const form = this.bloqueioForm.value;
-    const dataString = form.dataBloqueio;
-    const horaInicioString = form.horaInicioBloqueio;
-    const horaFimString = form.horaFimBloqueio;
-
-    const dataHoraInicioISO = `${dataString}T${horaInicioString}:00`;
-    const dataHoraFimISO = `${dataString}T${horaFimString}:00`;
-
-    const payload = {
-      dataHoraInicio: dataHoraInicioISO,
-      dataHoraFim: dataHoraFimISO,
-      motivo: form.motivo
-    };
-
-    console.log('Enviando DTO de Bloqueio (Corrigido):', payload);
-
-    this.agendaService.criarBloqueio(payload).subscribe(
-      (response) => {
-        console.log('Bloqueio criado:', response);
-        this.bloqueioForm.reset();
-        this.carregarAgendaProfessor();
-      },
-      (error) => {
-        console.error('Erro ao criar bloqueio:', error);
-      }
-    );
-  }
-
-  // src/app/pages/painel/painel.component.ts
-
-  // (Substitua o seu método 'apagarBloqueio' por este)
-  apagarBloqueio(id: number): void {
-    console.log('A apagar bloqueio ID:', id);
-    this.agendaService.apagarBloqueio(id).subscribe(
-      (response) => {
-        console.log('Bloqueio apagado:', response);
-
-        // --- A CORREÇÃO ESTÁ AQUI ---
-        // O seu log 'GET' mostrou que a propriedade é 'id'
-        this.bloqueios = this.bloqueios.filter(b => b.id !== id);
-        // -------------------------
-      },
-      (error) => {
-        console.error('Erro ao apagar bloqueio:', error);
-      }
-    );
-  }
-
+  // (Helper para o calendário do professor)
   dateClassAulas = (date: Date): MatCalendarCellCssClasses => {
     const dataString = this.formatarData(date);
     if (this.diasComAulas.has(dataString)) {
@@ -341,14 +369,7 @@ export class PainelComponent implements OnInit {
     return '';
   }
 
-  private formatarData(date: Date): string {
-    if (!date) { return ''; }
-    const y = date.getFullYear();
-    const m = (date.getMonth() + 1).toString().padStart(2, '0');
-    const d = date.getDate().toString().padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
+  // (Helper para o calendário do professor)
   onDiaCalendarioSelecionado(data: Date | null): void {
     if (!data) {
       this.aulasDoDiaSelecionado = [];
@@ -359,6 +380,74 @@ export class PainelComponent implements OnInit {
       if (!aula.dataHoraAula) return false;
       return aula.dataHoraAula.startsWith(dataClicada);
     });
-    console.log('Aulas encontradas para este dia:', this.aulasDoDiaSelecionado);
+  }
+
+  // --- "Tradutores" de Formato ---
+
+  // (Usado para formatar datas para o calendário e 'onDiaCalendarioSelecionado')
+  private formatarData(date: Date): string {
+    if (!date) { return ''; }
+    const y = date.getFullYear();
+    const m = (date.getMonth() + 1).toString().padStart(2, '0');
+    const d = date.getDate().toString().padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  // (Tradutor para preencher o formulário de agenda)
+  private javaTimeToHtmlTime(javaTime: number[]): string {
+    if (!javaTime || javaTime.length < 2) return '';
+    const hora = javaTime[0].toString().padStart(2, '0');
+    const minuto = javaTime[1].toString().padStart(2, '0');
+    return `${hora}:${minuto}`;
+  }
+
+  // (Tradutor para salvar o formulário de agenda)
+  private htmlTimeToJavaTime(htmlTime: string): number[] {
+    if (!htmlTime) return [0, 0];
+    const [hora, minuto] = htmlTime.split(':').map(Number);
+    return [hora, minuto];
+  }
+
+  /**
+   * NOVO: Tradutor "Defensivo" de Datas
+   * Converte os 'arrays' de data "feios" do backend (ex: [2025, 11, 10, ...])
+   * para strings ISO que o DatePipe do Angular consegue ler.
+   * Usado para 'solicitacoes', 'aulasConfirmadas' e 'bloqueios'.
+   */
+  private formatarDatasArray(
+    dataValor: any,
+    objetoInteiro: any,
+    campoData: string = 'dataSolicitacao',
+    dataValorFim: any = null,
+    campoDataFim: string = 'dataHoraFim'
+  ): any {
+
+    let dataLimpa = null;
+    let dataFimLimpa = null;
+
+    // Processa a data de Início
+    if (Array.isArray(dataValor) && dataValor.length >= 5) {
+      const d = new Date(dataValor[0], dataValor[1] - 1, dataValor[2], dataValor[3], dataValor[4], (dataValor[5] || 0));
+      if (!isNaN(d.getTime())) { dataLimpa = d.toISOString(); }
+    } else if (typeof dataValor === 'string') {
+      dataLimpa = dataValor; // Já é ISO
+    }
+
+    // Processa a data de Fim (se existir, para o Bloqueio)
+    if (dataValorFim) {
+      if (Array.isArray(dataValorFim) && dataValorFim.length >= 5) {
+        const d = new Date(dataValorFim[0], dataValorFim[1] - 1, dataValorFim[2], dataValorFim[3], dataValorFim[4], (dataValorFim[5] || 0));
+        if (!isNaN(d.getTime())) { dataFimLimpa = d.toISOString(); }
+      } else if (typeof dataValorFim === 'string') {
+        dataFimLimpa = dataValorFim;
+      }
+    }
+
+    // Retorna o objeto "limpo", substituindo os campos
+    return {
+      ...objetoInteiro,
+      [campoData]: dataLimpa,
+      [campoDataFim]: dataFimLimpa ? dataFimLimpa : objetoInteiro[campoDataFim] // Só substitui se tivermos dataFim
+    };
   }
 }
