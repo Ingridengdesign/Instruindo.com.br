@@ -1,63 +1,228 @@
 <ng-container>
-<app-header ></app-header>
+  <app-header></app-header>
 
-<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav-container class="sidenav-container">
 
-  <mat-sidenav class="background-purple-5 sidebar" #sidenav mode="side" opened
-               [fixedInViewport]="options.value.fixed" [fixedTopGap]="options.value.top"
-              >
-    <div class="user-info color-theme-dark-1">
-      <div class="profile-image-container">
-        <img src="https://material.angular.io/assets/img/examples/shiba2.jpg" alt="Imagem do Usuário" class="profile-image">
-        <mat-icon class="edit-icon">edit</mat-icon>
+    <mat-sidenav class="background-purple-5 sidebar" #sidenav mode="side" opened [fixedInViewport]="options.value.fixed"
+      [fixedTopGap]="options.value.top">
+      <div class="user-info color-theme-dark-1">
+        <div class="profile-image-container">
+          <img src="https://material.angular.io/assets/img/examples/shiba2.jpg" alt="Imagem do Usuário"
+            class="profile-image">
+          <mat-icon class="edit-icon">edit</mat-icon>
+        </div>
+        <div class="user-details">
+          <mat-form-field appearance="outline">
+            <mat-label>Nome</mat-label>
+            <input matInput [(ngModel)]="user.name" placeholder="Nome do Usuário" [disabled]="!editing">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput [(ngModel)]="user.email" placeholder="Email do Usuário" [disabled]="true">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <input placeholder="Nova Senha" matInput [type]="hide ? 'password' : 'text'" [disabled]="!editing">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Frase de Perfil</mat-label>
+            <textarea matInput [(ngModel)]="user.profileStatement" placeholder="Frase de Perfil"
+              [disabled]="!editing"></textarea>
+          </mat-form-field>
+        </div>
+        <div class="edit-button">
+          <button mat-raised-button color="primary" (click)="editProfile()">{{ editing ? 'Salvar' : 'Editar
+            informações' }}</button>
+        </div>
       </div>
-      <div class="user-details">
-        <mat-form-field appearance="outline">
-          <mat-label>Nome</mat-label>
-          <input matInput [(ngModel)]="user.name" placeholder="Nome do Usuário" [disabled]="!editing">
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
-          <input matInput [(ngModel)]="user.email" placeholder="Email do Usuário" [disabled]="!editing">
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <input placeholder="Senha"  matInput [type]="hide ? 'password' : 'text'" [disabled]="!editing">
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Frase de Perfil</mat-label>
-          <textarea matInput [(ngModel)]="user.profileStatement" placeholder="Frase de Perfil" [disabled]="!editing"></textarea>
-        </mat-form-field>
-      </div>
-      <div class="edit-button">
-        <button mat-raised-button color="primary" (click)="editProfile()">{{ editing ? 'Salvar' : 'Editar informações' }}</button>
-      </div>
-    </div>
-  </mat-sidenav>
-  <mat-tab-group  animationDuration="5ms" fitInkBarToContent>
-    <mat-tab  label="Pedidos">
-      <br>
-      <app-card></app-card>
-    </mat-tab>
-    <mat-tab label="Mensagens">
-      <br>
-      <app-card></app-card>
-    </mat-tab>
-    <mat-tab label="Avaliações">
-      <br>
-      <app-card></app-card>
-    </mat-tab>
-  </mat-tab-group>
+    </mat-sidenav>
 
-  <mat-tab-group animationDuration="5ms" fitInkBarToContent>
-    <mat-tab label="Minha Agenda">
+    <mat-tab-group animationDuration="5ms" fitInkBarToContent>
+
+      <mat-tab label="Pedidos" *ngIf="userRole === 'ROLE_PROFESSOR'">
+        <br>
+        <div *ngIf="isLoadingSolicitacoes" class="loading-container">
+          <mat-spinner diameter="50"></mat-spinner>
+          <p>A carregar solicitações...</p>
+        </div>
+        <div *ngIf="!isLoadingSolicitacoes && solicitacoes.length === 0" class="empty-state">
+          <p>Nenhuma solicitação de aula pendente. Bom trabalho!</p>
+        </div>
+        <div class="pedidos-container" *ngIf="!isLoadingSolicitacoes && solicitacoes.length > 0">
+          <mat-card class="pedido-card" *ngFor="let sol of solicitacoes">
+            <mat-card-header>
+              <mat-card-title>Pedido de: {{ sol.nomeAluno }}</mat-card-title>
+              <mat-card-subtitle>
+                {{ sol.dataSolicitacao | date:'dd/MM/yyyy' }} às {{ sol.dataSolicitacao | date:'HH:mm' }}
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ sol.detalhes || 'Nenhum detalhe fornecido.' }}</p>
+              <mat-chip>{{ sol.status }}</mat-chip>
+            </mat-card-content>
+            <mat-card-actions align="end">
+              <button mat-button color="warn" (click)="responder(sol.idSolicitacao, 'RECUSAR')">Recusar</button>
+              <button mat-raised-button color="primary"
+                (click)="responder(sol.idSolicitacao, 'ACEITAR')">Aceitar</button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Mensagens">
+        <br>
+        <p>RF-XX: Funcionalidade de Mensagens (Chat) - A ser implementada.</p>
+      </mat-tab>
+      <mat-tab label="Avaliações">
+        <br>
+        <p>RF11/RF12: Funcionalidade de Avaliações - A ser implementada.</p>
+      </mat-tab>
+    </mat-tab-group>
+
+    <mat-tab-group animationDuration="5ms" fitInkBarToContent *ngIf="userRole === 'ROLE_PROFESSOR'">
+
+      <mat-tab label="Minha Agenda">
+        <br>
+        <div *ngIf="isLoadingAgenda" class="loading-container">
+          <mat-spinner diameter="50"></mat-spinner>
+          <p>A carregar agenda...</p>
+        </div>
+        <div *ngIf="!isLoadingAgenda">
+          <h3>Minha Disponibilidade Recorrente</h3>
+          <p>Defina os seus horários fixos de atendimento para cada dia da semana.</p>
+          <form [formGroup]="disponibilidadeForm" (ngSubmit)="salvarDisponibilidade()">
+            <div formArrayName="dias">
+              <div *ngFor="let dia of diasFormArray.controls; let i = index" [formGroupName]="i"
+                class="dia-disponibilidade-row">
+                <mat-slide-toggle formControlName="ativo">
+                  {{ dia.value.nomeDia }}
+                </mat-slide-toggle>
+                <div class="horarios-inputs" *ngIf="dia.value.ativo">
+                  <mat-form-field appearance="outline" class="input-hora">
+                    <mat-label>Início</mat-label>
+                    <input matInput type="time" formControlName="horaInicio">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="input-hora">
+                    <mat-label>Fim</mat-label>
+                    <input matInput type="time" formControlName="horaFim">
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+            <button mat-raised-button color="primary" type="submit" [disabled]="isLoadingAgenda">
+              Salvar Disponibilidade
+            </button>
+          </form>
+          <hr>
+          <h3>Meus Bloqueios</h3>
+          <p>Adicione bloqueios específicos (ex: férias, médico) que sobrescrevem a sua disponibilidade recorrente.</p>
+
+          <form [formGroup]="bloqueioForm" (ngSubmit)="criarBloqueio()" class="bloqueio-form-container">
+
+            <mat-form-field appearance="outline">
+              <mat-label>Data do Bloqueio</mat-label>
+              <input matInput type="date" formControlName="dataBloqueio">
+              <mat-error *ngIf="bloqueioForm.get('dataBloqueio')?.hasError('required')">
+                A data é obrigatória.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="input-hora">
+              <mat-label>Início</mat-label>
+              <input matInput type="time" formControlName="horaInicioBloqueio">
+              <mat-error *ngIf="bloqueioForm.get('horaInicioBloqueio')?.hasError('required')">
+                O início é obrigatório.
+              </mat-error>
+            </mat-form-field>
+
+          <mat-form-field appearance="outline" class="input-hora">
+            <mat-label>Fim</mat-label>
+            <input matInput type="time" formControlName="horaFimBloqueio">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="input-motivo">
+            <mat-label>Motivo (Opcional)</mat-label>
+            <input matInput formControlName="motivo" placeholder="Ex: Pausa para almoço">
+          </mat-form-field>
+          <button mat-raised-button color="accent" type="submit" [disabled]="bloqueioForm.invalid">
+            Adicionar Bloqueio
+          </button>
+          </form>
+
+          <h4>Bloqueios Futuros</h4>
+          <div class="bloqueio-list">
+            <div *ngIf="bloqueios.length === 0">
+              <p>Nenhum bloqueio futuro encontrado.</p>
+            </div>
+
+            <mat-list>
+              <mat-list-item *ngFor="let b of bloqueios">
+                <mat-icon matListItemIcon>block</mat-icon>
+
+                <span matListItemTitle>
+                  {{ b.dataHoraInicio | date:'dd/MM/yyyy' }}
+                  (das {{ b.dataHoraInicio | date:'HH:mm' }} até {{ b.dataHoraFim | date:'HH:mm' }})
+                </span>
+                <span matListItemLine>
+                  Motivo: {{ b.motivo }}
+                </span>
+
+                <button mat-icon-button color="warn" (click)="apagarBloqueio(b.id)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </mat-list-item>
+            </mat-list>
+          </div>
+          </div>
+          </mat-tab>
+
+
+    <mat-tab label="Calendário">
       <br>
+
+      <div *ngIf="isLoadingAgenda" class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>A carregar calendário...</p>
+      </div>
+
+      <div *ngIf="!isLoadingAgenda">
+        <p>Estes são os dias em que você já tem aulas <strong>confirmadas</strong>.</p>
+
+        <app-calendar [dateClass]="dateClassAulas" (dataSelecionada)="onDiaCalendarioSelecionado($event)">
+        </app-calendar>
+
+        <hr>
+
+        <hr>
+
+        <div class="detalhes-dia" *ngIf="aulasDoDiaSelecionado.length > 0">
+          <h4>Aulas Confirmadas ({{ aulasDoDiaSelecionado.length }})</h4>
+
+          <div class="pedidos-container">
+            <mat-card class="pedido-card" *ngFor="let aula of aulasDoDiaSelecionado">
+              <mat-card-header>
+
+                <mat-card-title>{{ aula.tituloAula }}</mat-card-title>
+                <mat-card-subtitle>
+                  <strong>{{ aula.dataHoraAula | date:'HH:mm' }}</strong>
+
+                </mat-card-subtitle>
+              </mat-card-header>
+
+              <mat-card-actions align="end">
+                <button mat-button color="warn" (click)="responder(aula.idAgendamento, 'RECUSAR')">
+                  Cancelar Aula
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          </div>
+
+        </div>
+
+      </div>
+
     </mat-tab>
-    <mat-tab label="Calendario">
-      <br>
-      <app-calendar></app-calendar>
-    </mat-tab>
-  </mat-tab-group>
-</mat-sidenav-container>
+
+    </mat-tab-group>
+
+  </mat-sidenav-container>
 </ng-container>
-
-

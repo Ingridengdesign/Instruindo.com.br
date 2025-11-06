@@ -1,4 +1,4 @@
-/* You can add global styles to this file, and also import other style files */
+
 
 html, body { height: 100%; }
 body { margin: 0; font-family: 'Concert One', cursive !important; }
@@ -41,16 +41,35 @@ button{
   'opsz' 48
 }
 
-/* Estilos para o Calendário (RF07) */
 .dia-disponivel {
   background-color: #C8E6C9 !important;
-  /* Verde-claro */
+  
   border-radius: 50% !important;
   font-weight: bold;
 }
 
 .mat-calendar-body-selected {
   background-color: #007bff !important;
-  /* Azul (cor primária) */
+  
+  color: white;
+}
+
+.mat-calendar-body-cell.dia-com-aula .mat-calendar-body-cell-content {
+  background-color: #FFCDD2;
+  
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+.mat-calendar-body-cell.dia-disponivel .mat-calendar-body-cell-content {
+  background-color: #C8E6C9;
+  
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+.mat-calendar-body-cell-content.mat-calendar-body-selected {
+  background-color: #007bff;
+  
   color: white;
 }

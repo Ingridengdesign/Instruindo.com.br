@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-// import { FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/service/auth-service.service';
 import { HeaderService } from 'src/app/service/header.service';
@@ -45,7 +44,6 @@ export class LoginComponent {
           this.router.navigate(['painel']);
         },
         error => {
-          // Tratamento de erro
           console.error('Erro no login:', error);
         }
       );

@@ -19,5 +19,18 @@ export class SolicitacaoService {
     return this.http.post(url, dadosSolicitacao, { responseType: 'text' });
   }
 
+  getSolicitacoesProfessor(): Observable<any> {
+    const url = `${this.baseUrl}/solicitacoes/professor`;
+
+    return this.http.get(url);
+  }
+
+  responderSolicitacao(id: number, acao: 'ACEITAR' | 'RECUSAR'): Observable<any> {
+    const url = `${this.baseUrl}/solicitacoes/${id}/responder`;
+    const body = { acao: acao };
+
+    return this.http.post(url, body, { responseType: 'text' });
+  }
+
 
 }
