@@ -1,0 +1,98 @@
+// src/app/components/footer/footer.component.scss
+
+// 1. Variáveis de Cor (baseado no seu mockup "To Be")
+$footer-bg: #212529; // Um preto/cinza bem escuro
+$footer-text: #adb5bd; // Um cinza claro para o texto
+$footer-link: #ffffff; // Links em branco
+$footer-border: #495057; // Linha divisória
+
+// 2. O Container Principal
+.site-footer {
+  background-color: $footer-bg;
+  color: $footer-text;
+  padding: 60px 0 20px 0;
+}
+
+.footer-container {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 16px; // Padding mobile
+  box-sizing: border-box;
+}
+
+// 3. O Grid de Colunas (Mobile-First)
+.footer-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr; // 2 colunas no mobile (melhor que 1)
+  gap: 30px;
+}
+
+.footer-column {
+  h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: $footer-link;
+    margin-bottom: 20px;
+  }
+
+  p {
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  // Lista de links
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      margin-bottom: 12px;
+    }
+
+    a {
+      color: $footer-text;
+      text-decoration: none;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: $footer-link;
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// 4. Ícones Sociais (exemplo)
+.footer-social {
+  display: flex;
+  gap: 16px;
+  // (Você precisará de ícones aqui)
+}
+
+// 5. O Copyright
+.footer-bottom {
+  text-align: center;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid $footer-border;
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+// 6. RESPONSIVIDADE (Tablet e Desktop)
+@media (min-width: 768px) {
+  .footer-top {
+    // 4 colunas em telas maiores
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+
+  .logo-column {
+    // Garante que a coluna da logo (2fr) não fique muito pequena
+    min-width: 250px;
+  }
+}
