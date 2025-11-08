@@ -1,0 +1,39 @@
+<div *ngIf="isLoadingHistorico" class="loading-container">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p>A carregar histórico de aulas...</p>
+</div>
+
+<div *ngIf="!isLoadingHistorico && historicoAulas.length === 0" class="empty-state">
+  <p>Nenhuma aula concluída encontrada no seu histórico.</p>
+</div>
+
+<div class="historico-container" *ngIf="!isLoadingHistorico && historicoAulas.length > 0">
+  <mat-list>
+    <mat-list-item *ngFor="let aula of historicoAulas">
+
+      <mat-icon matListItemIcon>history</mat-icon>
+
+      <span matListItemTitle>
+        {{ aula.tituloAula || 'Aula Concluída' }}
+      </span>
+      <span matListItemLine>
+        {{ aula.dataHoraAula | date:'dd/MM/yyyy' }}
+      </span>
+
+      <div class="acao-historico">
+
+        <button *ngIf="!aula.avaliacaoAluno && !aula.avaliacaoProfessor" mat-flat-button color="primary"
+          (click)="abrirModalAvaliacao(aula)"> Avaliar
+        </button>
+
+        <span *ngIf="aula.avaliacaoAluno" class="avaliacao-feita">
+          Nota (Aluno): {{ aula.avaliacaoAluno.nota }} / 5
+        </span>
+        <span *ngIf="aula.avaliacaoProfessor" class="avaliacao-feita">
+          Nota (Prof): {{ aula.avaliacaoProfessor.nota }} / 5
+        </span>
+
+      </div>
+    </mat-list-item>
+  </mat-list>
+</div>

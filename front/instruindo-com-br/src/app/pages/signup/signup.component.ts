@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/service/auth-service.service';
+import { CategoriaService } from 'src/app/service/categoria.service';
 import { HeaderService } from 'src/app/service/header.service';
 import { SignupService } from 'src/app/service/signup.service';
 
@@ -22,6 +23,9 @@ export class SignupComponent implements OnInit {
   thirdFormGroup!: FormGroup;
   formValues: any;
 
+  public listaCategorias: any[] = [];
+  public isLoadingCategorias = true;
+
   getErrorMessage() {
     if (this.email.hasError('required')) {
       return 'Você deve digitar seu email';
@@ -30,8 +34,9 @@ export class SignupComponent implements OnInit {
   }
 
   constructor(
-    private headerService: HeaderService,
+     private headerService: HeaderService,
     private signupService: SignupService,
+    private categoriaService: CategoriaService,
     private authService: AuthService,
     private formBuilder: FormBuilder,
     private router: Router
@@ -47,31 +52,27 @@ export class SignupComponent implements OnInit {
       confirmPassword: ['', Validators.required]
     });
 
-    // ... dentro do ngOnInit() ...
-
     this.secondFormGroup = this.formBuilder.group({
-      userType: ['', Validators.required], // "aluno" ou "professor"
-      studentType: [''], // "aluno-user" ou "aluno-n-user"
-      selectedOption: [''], // "option1", "option2"...
+      userType: ['', Validators.required],
+      studentType: [''],
+      selectedOption: [''],
       otherRelation: [''],
       birthDate: [''],
-      educationLevel: [''], // "Ensino médio", "outro"...
+      educationLevel: [''],
       otherEducationLevel: [''],
-
-      // --- CAMPOS NOVOS PARA O PROFESSOR ---
-      precoPorHora: [null, [Validators.required]], // [null] é o valor inicial
-      idCategorias: [null, [Validators.required]] // [null] é o valor inicial
+      precoPorHora: [null, [Validators.required]],
+      idCategorias: [null, [Validators.required]]
     });
 
     this.thirdFormGroup = this.formBuilder.group({
       summary: ['', Validators.required]
     });
+
+    this.carregarCategorias();
   }
 
-  // Substitua seu método criarConta() por este (VERSÃO FINAL)
-
   criarConta() {
-    // 1. Validar os formulários
+
     if (this.firstFormGroup.invalid || this.secondFormGroup.invalid) {
       this.firstFormGroup.markAllAsTouched();
       this.secondFormGroup.markAllAsTouched();
@@ -85,7 +86,6 @@ export class SignupComponent implements OnInit {
       return;
     }
 
-    // 2. Montar o PAYLOAD LIMPO (baseado no DTO do Swagger)
     const form1 = this.firstFormGroup.value;
     const form2 = this.secondFormGroup.value;
 
@@ -93,7 +93,7 @@ export class SignupComponent implements OnInit {
     let cadastroSubscription: any;
 
     if (userType.toUpperCase() === 'ALUNO') {
-      // Validação do Aluno concluída
+
       payload = {
         nome: form1.name,
         email: form1.email,
@@ -104,23 +104,20 @@ export class SignupComponent implements OnInit {
       cadastroSubscription = this.signupService.cadastrarAluno(payload);
 
     } else if (userType.toUpperCase() === 'PROFESSOR') {
-      // Validação do Professor (Passo 3)
+
       if (this.thirdFormGroup.invalid) {
         this.thirdFormGroup.markAllAsTouched();
         console.error('Formulário (Passo 3) inválido para Professor.');
         return;
       }
 
-      // Monta o payload EXATAMENTE como o CadastroProfessorDTO
+
       payload = {
         nome: form1.name,
         email: form1.email,
         senha: form1.password,
         precoPorHora: form2.precoPorHora,
         idCategorias: form2.idCategorias
-        // NOTA: Os outros campos do form2 (birthDate, educationLevel, etc.)
-        // E o summary do form3 (this.thirdFormGroup.value.summary)
-        // NÃO ESTÃO NO SEU DTO. Se precisar deles no backend, o DTO precisa mudar.
       };
 
       console.log('Payload Professor a ser enviado (Limpo):', payload);
@@ -131,12 +128,10 @@ export class SignupComponent implements OnInit {
       return;
     }
 
-    // 3. Executar a chamada de CADASTRO
     cadastroSubscription.subscribe({
       next: (response: any) => {
         console.log('Cadastro bem-sucedido:', response);
 
-        // 4. Fazer o LOGIN AUTOMÁTICO
         this.authService.login({
           email: payload.email,
           senha: payload.senha
@@ -155,9 +150,24 @@ export class SignupComponent implements OnInit {
       },
       error: (cadastroErr: any) => {
         console.error('Erro no cadastro (verifique o "error" abaixo):', cadastroErr);
-        // TODO: Mostrar uma mensagem de erro na tela (ex: "Email já cadastrado")
+
       }
     });
+  }
+
+  carregarCategorias(): void {
+    this.isLoadingCategorias = true;
+    this.categoriaService.getCategorias().subscribe(
+      (response) => {
+        this.listaCategorias = response;
+        this.isLoadingCategorias = false;
+        console.log('Categorias carregadas (Signup):', this.listaCategorias);
+      },
+      (error) => {
+        console.error('Erro ao carregar categorias (Signup):', error);
+        this.isLoadingCategorias = false;
+      }
+    );
   }
 
 }

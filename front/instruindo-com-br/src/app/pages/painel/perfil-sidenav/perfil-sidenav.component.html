@@ -1,0 +1,60 @@
+<mat-sidenav class="background-purple-5 sidebar" #sidenav mode="side" opened>
+
+  <form class="user-info color-theme-dark-1" [formGroup]="perfilForm">
+
+    <div class="profile-image-container">
+      <img src="https://material.angular.io/assets/img/examples/shiba2.jpg" alt="Imagem do Usuário"
+        class="profile-image">
+      <mat-icon class="edit-icon" *ngIf="!perfilForm.disabled">edit</mat-icon>
+    </div>
+
+    <div class="user-details">
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" placeholder="Nome do Usuário">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" placeholder="Email do Usuário">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <input placeholder="Nova Senha (opcional)" matInput [type]="hidePassword ? 'password' : 'text'"
+          formControlName="novaSenha">
+        <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Frase de Perfil</mat-label>
+        <textarea matInput formControlName="profileStatement" placeholder="Frase de Perfil"></textarea>
+      </mat-form-field>
+
+      <ng-container *ngIf="userRole === 'ROLE_PROFESSOR'">
+        <mat-form-field appearance="outline">
+          <mat-label>Preço por Hora (R$)</mat-label>
+          <input matInput type="number" formControlName="precoPorHora">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Categorias</mat-label>
+          <mat-select formControlName="idCategorias" multiple>
+            <mat-option *ngFor="let cat of listaCategorias" [value]="cat.id">
+              {{ cat.nome }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </ng-container>
+
+    </div>
+
+    <div class="edit-button">
+      <button mat-raised-button color="primary" (click)="onToggleEdit()">
+        {{ perfilForm.disabled ? 'Editar Informações' : 'Salvar' }}
+      </button>
+    </div>
+  </form>
+</mat-sidenav>

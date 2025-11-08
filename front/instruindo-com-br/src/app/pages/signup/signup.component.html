@@ -154,17 +154,16 @@
                 <label>
                     Categorias (pode selecionar várias)
                   </label>
-                <mat-form-field class="font-nunito" appearance="outline">
+                <mat-form-field appearance="outline">
                 <mat-label>Categorias</mat-label>
-                    <mat-select formControlName="idCategorias" multiple>
+                <mat-select formControlName="idCategorias" multiple>
 
-                        <mat-option [value]="1">Matemática</mat-option>
-                        <mat-option [value]="2">Programação</mat-option>
-                      </mat-select>
-                <mat-error *ngIf="secondFormGroup.get('idCategorias')?.hasError('required')">
-                        Selecione pelo menos uma categoria.
-                      </mat-error>
-                  </mat-form-field>
+                  <mat-option *ngFor="let cat of listaCategorias" [value]="cat.idCategoria">
+                    {{ cat.nome }}
+                  </mat-option>
+
+                </mat-select>
+              </mat-form-field>
             </div>
           </div>
           <br>

@@ -25,7 +25,7 @@ export class AvaliacaoModalComponent implements OnInit {
     private fb: FormBuilder,
     private avaliacaoService: AvaliacaoService,
     // (MAT_DIALOG_DATA) Injeta os dados que o "pai" (PainelComponent) nos enviou
-    @Inject(MAT_DIALOG_DATA) public data: { idAula: number, userRole: string },
+    @Inject(MAT_DIALOG_DATA) public data: { idAula: number, role: string },
     // (MatDialogRef) É o "controlo remoto" para fechar este modal
     public dialogRef: MatDialogRef<AvaliacaoModalComponent>
   ) {
@@ -53,11 +53,11 @@ export class AvaliacaoModalComponent implements OnInit {
     let obsAvaliacao: Observable<any>;
 
     // Decide qual *endpoint* chamar (Aluno ou Professor)
-    if (this.data.userRole === 'ROLE_ALUNO') {
+    if (this.data.role === 'ROLE_ALUNO') {
       console.log('Enviando avaliação de ALUNO...', formValues);
       obsAvaliacao = this.avaliacaoService.avaliarAulaAluno(idAula, formValues);
 
-    } else if (this.data.userRole === 'ROLE_PROFESSOR') {
+    } else if (this.data.role === 'ROLE_PROFESSOR') {
       console.log('Enviando avaliação de PROFESSOR...', formValues);
       obsAvaliacao = this.avaliacaoService.avaliarAulaProfessor(idAula, formValues);
 
@@ -73,7 +73,12 @@ export class AvaliacaoModalComponent implements OnInit {
         console.log('Avaliação enviada com sucesso!', response);
         this.isLoading = false;
         // Fecha o modal e devolve "true" (sucesso)
-        this.dialogRef.close(true);
+        this.dialogRef.close({
+          sucesso: true,
+          idAula: this.data.idAula,
+          role: this.data.role,
+          avaliacao: this.avaliacaoForm.value // { nota: 5, comentario: '...' }
+        });
       },
       (error) => {
         console.error('Erro ao enviar avaliação:', error);

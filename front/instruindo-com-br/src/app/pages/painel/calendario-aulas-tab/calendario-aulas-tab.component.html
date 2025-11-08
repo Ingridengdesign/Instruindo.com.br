@@ -1,0 +1,23 @@
+  <div *ngIf="isLoadingAgenda" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>A carregar calendário...</p>
+  </div>
+  <div *ngIf="!isLoadingAgenda">
+    <p>Estes são os dias em que você já tem aulas <strong>confirmadas</strong>.</p>
+    <app-calendar [dateClass]="dateClassAulas" (dataSelecionada)="onDiaSelecionado($event)">
+
+    </app-calendar>
+
+    <div class="detalhes-dia" *ngIf="aulasDoDiaSelecionado.length > 0">
+      <div class="pedidos-container">
+        <mat-card class="pedido-card" *ngFor="let aula of aulasDoDiaSelecionado">
+          <mat-card-actions align="end">
+            <button mat-button color="warn" (click)="onCancelarAula(aula.idAgendamento)">
+              Cancelar Aula
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </div>
+
+  </div>

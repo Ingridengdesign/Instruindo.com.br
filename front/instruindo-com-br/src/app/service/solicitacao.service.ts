@@ -36,5 +36,12 @@ export class SolicitacaoService {
     return this.http.post(url, body, { responseType: 'text' });
   }
 
+  cancelarAgendamento(idAgendamento: number): Observable<any> {
+    const url = `${this.baseUrl}/agendamentos/${idAgendamento}/cancelar`;
+
+    // Ação: Trocamos http.post por http.put
+    return this.http.put(url, {}, { responseType: 'text' });
+  }
+
 
 }

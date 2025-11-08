@@ -7,7 +7,6 @@
     app.use(cors());
 
 
-    // routes
     const userRoute = require('./api/routes/user');
     const signupRoute = require('./api/routes/signup');
 

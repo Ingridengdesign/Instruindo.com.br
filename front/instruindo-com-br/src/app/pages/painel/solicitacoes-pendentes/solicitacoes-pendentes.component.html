@@ -1,0 +1,31 @@
+
+<div *ngIf="isLoadingSolicitacoes" class="loading-container">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p>A carregar solicitações...</p>
+</div>
+
+<div *ngIf="!isLoadingSolicitacoes && solicitacoes.length === 0" class="empty-state">
+  <p>Nenhuma solicitação de aula pendente. Bom trabalho!</p>
+</div>
+
+<div class="pedidos-container" *ngIf="!isLoadingSolicitacoes && solicitacoes.length > 0">
+  <mat-card class="pedido-card" *ngFor="let sol of solicitacoes">
+    <mat-card-header>
+      <mat-card-title>Pedido de: {{ sol.nomeAluno }}</mat-card-title>
+      <mat-card-subtitle>
+        {{ sol.dataSolicitacao | date:'dd/MM/yyyy às HH:mm' }}
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p>{{ sol.detalhes || 'Nenhum detalhe fornecido.' }}</p>
+
+      <mat-chip [color]="getChipColor(sol.status)" selected>{{ sol.status }}</mat-chip>
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <button mat-button color="warn" (click)="onResponder(sol.idSolicitacao, 'RECUSAR')">Recusar</button>
+      <button mat-raised-button color="primary" (click)="onResponder(sol.idSolicitacao, 'ACEITAR')">Aceitar</button>
+    </mat-card-actions>
+  </mat-card>
+</div>
+
