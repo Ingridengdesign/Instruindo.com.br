@@ -38,6 +38,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatListModule } from '@angular/material/list';
+import { MatGridListModule } from '@angular/material/grid-list';
+
 
 
 import { FooterComponent } from './components/footer/footer.component';
@@ -56,6 +58,12 @@ import { SignupService } from './service/signup.service';
 import { AvaliacaoModalComponent } from './pages/painel/avaliacao-modal/avaliacao-modal.component';
 import { SolicitarResetComponent } from './pages/solicitar-reset/solicitar-reset.component';
 import { ResetarSenhaComponent } from './pages/resetar-senha/resetar-senha.component';
+import { PerfilSidenavComponent } from "./pages/painel/perfil-sidenav/perfil-sidenav.component";
+import { SolicitacoesPendentesComponent } from './pages/painel/solicitacoes-pendentes/solicitacoes-pendentes.component';
+import { AgendaGestaoTabComponent } from './pages/painel/agenda-gestao-tab/agenda-gestao-tab.component';
+import { CalendarioAulasTabComponent } from './pages/painel/calendario-aulas-tab/calendario-aulas-tab.component';
+import { RelatoriosTabComponent } from './pages/painel/relatorios-tab/relatorios-tab.component';
+import { HistoricoTabComponent } from './pages/painel/historico-tab/historico-tab.component';
 
 
 
@@ -77,7 +85,13 @@ import { ResetarSenhaComponent } from './pages/resetar-senha/resetar-senha.compo
     MessageComponent,
     AvaliacaoModalComponent,
     SolicitarResetComponent,
-    ResetarSenhaComponent
+    ResetarSenhaComponent,
+    PerfilSidenavComponent,
+    SolicitacoesPendentesComponent,
+    AgendaGestaoTabComponent,
+    CalendarioAulasTabComponent,
+    RelatoriosTabComponent,
+    HistoricoTabComponent
   ],
   imports: [
     BrowserModule,
@@ -105,9 +119,9 @@ import { ResetarSenhaComponent } from './pages/resetar-senha/resetar-senha.compo
     MatProgressSpinnerModule,
     MatChipsModule,
     MatSlideToggleModule,
-    MatListModule
-
-  ],
+    MatListModule,
+    MatGridListModule,
+],
   providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }, SignupService,
   {
     provide: HTTP_INTERCEPTORS,

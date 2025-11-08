@@ -13,9 +13,9 @@ h1,h2,h3,h4,h6{
 h1{
   font-size: 64px !important;
 }
-mat-toolbar{
+/* mat-toolbar{
   padding: 10px 20px !important;
-}
+} */
 
 .text-center {
   display: flex;
@@ -41,35 +41,35 @@ button{
   'opsz' 48
 }
 
-.dia-disponivel {
+/* .dia-disponivel {
   background-color: #C8E6C9 !important;
-  
+
   border-radius: 50% !important;
   font-weight: bold;
 }
 
 .mat-calendar-body-selected {
   background-color: #007bff !important;
-  
+
   color: white;
 }
 
 .mat-calendar-body-cell.dia-com-aula .mat-calendar-body-cell-content {
   background-color: #FFCDD2;
-  
+
   border-radius: 50%;
   font-weight: bold;
 }
 
 .mat-calendar-body-cell.dia-disponivel .mat-calendar-body-cell-content {
   background-color: #C8E6C9;
-  
+
   border-radius: 50%;
   font-weight: bold;
 }
 
 .mat-calendar-body-cell-content.mat-calendar-body-selected {
   background-color: #007bff;
-  
+
   color: white;
-}
+} */
