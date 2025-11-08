@@ -7,5 +7,5 @@ export class HeaderService {
 
   constructor() { }
 
-  showSearchBar: boolean = false;
+  showSearchBar: boolean = true;
 }

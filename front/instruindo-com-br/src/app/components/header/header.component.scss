@@ -1,0 +1,129 @@
+// src/app/components/header/header.component.scss
+
+.site-header {
+  height: auto;
+  min-height: 100px;
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-link {
+  flex-shrink: 0;
+
+  img {
+    height: 80px;
+    width: auto;
+  }
+}
+
+// Wrapper da barra de busca
+.search-bar-wrapper {
+  flex-grow: 1;
+  min-width: 300px;
+  max-width: 560px; // <-- CORREÇÃO 2: Barra "Muito Grande"
+  margin: 0 auto; // Ajuda a centralizar a barra no mobile
+}
+
+.search-bar {
+  width: 100%;
+
+  // ::ng-deep é necessário para furar a proteção de estilo do Material
+  ::ng-deep {
+
+    // CORREÇÃO 3: Fundo da Busca
+    // Aplica o fundo branco ao container principal
+    .mat-mdc-text-field-wrapper {
+      background-color: white;
+      // border-radius: 30px; // Aplicamos o border-radius aqui
+    }
+
+    // Remove o border-radius do flex, já que o wrapper cuida disso
+    .mat-mdc-form-field-flex {
+      border-radius: 0 !important;
+    }
+
+    // CORREÇÃO 3 (continua): Força o texto e o ícone a serem escuros
+    .mat-mdc-input-element {
+      color: #212529 !important; // Texto do input
+    }
+
+    .mat-mdc-form-field-label {
+      color: #5a6a85 !important; // Cor do Label (placeholder)
+    }
+
+    .mat-mdc-form-field-icon-suffix .mat-icon {
+      color: #212529 !important; // Cor do ícone de busca
+    }
+        // --- NOVO CÓDIGO AQUI ---
+        // Estilos para a borda de foco quando o campo está focado/ativo
+        .mat-mdc-text-field-wrapper.mdc-text-field--outlined.mdc-text-field--focused {
+
+          // Garante que a borda de foco seja arredondada
+          .mdc-notched-outline__leading,
+          .mdc-notched-outline__notch,
+          .mdc-notched-outline__trailing {
+            border-radius: inherit; // Herda o border-radius do pai
+          }
+
+          // Estilo da borda quando focado (pode ser a cor primária do tema)
+          .mdc-notched-outline__leading,
+          .mdc-notched-outline__notch,
+          .mdc-notched-outline__trailing {
+            border-color: var(--mdc-theme-primary) !important; // Usa a cor primária do tema Material
+            // Ou, se quiser uma cor específica:
+            // border-color: #3f51b5 !important;
+          }
+        }
+  }
+}
+
+.auth-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+// CORREÇÃO 1: Estilo do Botão de Login
+.login-button {
+  // Força o fundo branco e texto preto
+  background-color: white !important;
+  color: #212529 !important; // Texto escuro (preto/cinza)
+
+  &:hover {
+    background-color: #f0f0f0 !important; // Um cinza claro no hover
+  }
+}
+
+// Responsividade Mobile (Inalterado)
+@media (max-width: 767px) {
+  .site-header {
+    justify-content: center;
+  }
+
+  .search-bar-wrapper {
+    width: 100%; // No mobile, ocupa 100% da linha
+    order: 3;
+    max-width: 560px; // Mas ainda respeita o max-width
+  }
+
+  .logo-link {
+    order: 1;
+  }
+
+  .auth-buttons {
+    order: 2;
+  }
+}
+
+// Desktop (Inalterado)
+@media (min-width: 768px) {
+  .site-header {
+    padding: 0 40px;
+    height: 120px;
+  }
+}
