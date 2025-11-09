@@ -36,10 +36,34 @@
         </mat-card>
 
         <mat-card class="content-card">
-          <mat-card-title>Avaliações</mat-card-title>
-          <mat-card-content>
-            <p>(Componente de avaliações virá aqui...)</p>
-          </mat-card-content>
+          <mat-card-title>Avaliações dos alunos</mat-card-title>
+
+          <div class="reviews-list">
+
+            <div *ngFor="let avaliacao of professor.avaliacoes" class="review-item">
+
+              <div class="review-avatar">
+                <span>{{ getInitials(avaliacao.nomeAluno) }}</span>
+              </div>
+
+              <div class="review-content">
+                <div class="review-header">
+                  <span class="review-name">{{ avaliacao.nomeAluno }}</span>
+                </div>
+                <div class="review-stars">
+                  <mat-icon>star</mat-icon>
+                  <span>{{ avaliacao.nota | number:'1.1-1' }}</span>
+                </div>
+                <p class="review-comment">{{ avaliacao.comentario }}</p>
+              </div>
+            </div>
+
+            <div *ngIf="!professor.avaliacoes || professor.avaliacoes.length === 0" class="empty-review">
+              <mat-icon>rate_review</mat-icon>
+              <p>Este professor ainda não recebeu avaliações.</p>
+            </div>
+
+          </div>
         </mat-card>
 
       </div>
@@ -59,7 +83,8 @@
         <mat-card class="calendar-card">
           <mat-card-title>Disponibilidade</mat-card-title>
           <mat-card-content>
-            <p>(O calendário de disponibilidade virá aqui...)</p>
+            <app-calendar *ngIf="!isLoadingAgenda" [dateClass]="dateClass">
+            </app-calendar>
           </mat-card-content>
         </mat-card>
 

@@ -1,0 +1,26 @@
+// src/app/components/calendar/calendar.component.scss
+
+:host {
+  // Faz o componente <app-calendar> ocupar 100% do seu container (a sidebar)
+  display: block;
+  width: 100%;
+}
+
+.card-calendar {
+  // Remove paddings e bordas estranhas
+  padding: 0 !important;
+  margin: 0 !important;
+
+  // Faz o card ocupar 100% do <app-calendar>
+  width: 100%;
+  height: auto !important; // Deixa a altura ser automática
+  box-shadow: none !important; // Remove a sombra do card, o pai (calendar-card) já tem
+  border: none !important; // Remove a borda, o pai já tem
+  background-color: transparent !important; // Fundo limpo
+}
+
+mat-calendar {
+  // Faz o calendário ocupar 100% do card
+  width: 100% !important;
+  height: auto !important; // Altura automática
+}

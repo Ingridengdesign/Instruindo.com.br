@@ -144,3 +144,92 @@
     grid-template-columns: 2fr 1fr;
   }
 }
+
+// Estilos para o Card de Avaliações
+.reviews-list {
+  // Remove o padding padrão do mat-card-content
+  margin: 0 -24px -24px -24px;
+}
+
+.review-item {
+  display: flex;
+  gap: 16px; // Espaço entre avatar e texto
+  padding: 20px 24px; // Espaçamento interno
+  border-bottom: 1px solid #eeeeee; // Linha divisória
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.review-avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #f0f6ff; // Fundo azul claro
+  color: #005ce6; // Texto azul escuro
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.review-content {
+  flex-grow: 1;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.review-name {
+  font-weight: 600;
+  color: #212529;
+}
+
+.review-stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+
+  mat-icon {
+    color: #ffb400; // Cor da estrela
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  span {
+    font-weight: 500;
+  }
+}
+
+.review-comment {
+  margin: 0;
+  color: #5a6a85;
+  line-height: 1.5;
+}
+
+// Estado vazio para avaliações
+.empty-review {
+  text-align: center;
+  padding: 40px 24px;
+  color: #5a6a85;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+  }
+
+  p {
+    font-size: 1rem;
+    margin-top: 8px;
+  }
+}

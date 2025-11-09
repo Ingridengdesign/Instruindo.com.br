@@ -7,7 +7,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ProfessorService } from 'src/app/service/professor.service';
 import { SolicitacaoService } from 'src/app/service/solicitacao.service';
 import { CategoriaService } from 'src/app/service/categoria.service';
-import { forkJoin, of } from 'rxjs'; 
+import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 @Component({
@@ -192,10 +192,7 @@ export class ModalComponent implements OnInit {
     );
   }
 
-  /**
-   * (MÉTODO ATUALIZADO)
-   * Chamado ao clicar em "Enviar Solicitação"
-   */
+
   enviarSolicitacao(): void {
     if (this.solicitacaoForm.invalid) {
       this.solicitacaoForm.markAllAsTouched();
@@ -204,22 +201,33 @@ export class ModalComponent implements OnInit {
 
     const form = this.solicitacaoForm.value;
 
-    // 1. Pega a data (que já é um objeto Date)
+    // --- *** A CORREÇÃO ESTÁ AQUI *** ---
+
+    // 1. Pega a data (que é um objeto Date) DO FORMULÁRIO
     const dataSelecionada: Date = form.dataSelecionada;
 
     // 2. Pega o horário (string "HH:mm") e aplica na data
     const [hora, minuto] = form.horarioSelecionado.split(':');
     dataSelecionada.setHours(parseInt(hora), parseInt(minuto));
+    // (Agora, 'dataSelecionada' é ex: 2025-11-10T17:00:00 (LOCAL))
+
+    // 3. (A CORREÇÃO) Usa o helper para formatar como 'YYYY-MM-DDTHH:MM:SS'
+    const dataFormatadaParaBackend = this.formatarDataParaBackend(dataSelecionada);
 
     const dto = {
       idProfessor: this.professor.idProfessor,
       idCategoria: form.idCategoria,
-      dataSolicitacao: dataSelecionada.toISOString(),
+
+      // 3. Converte a data LOCAL para o formato UTC (com 'Z')
+      dataSolicitacao: dataFormatadaParaBackend, // <-- O FORMATO CORRETO
+
       detalhes: form.detalhes
     };
 
-    console.log('Enviando DTO de solicitação:', dto);
-    this.isLoading = true; // Reutiliza o loading principal
+    // --- *** FIM DA CORREÇÃO *** ---
+
+    console.log('Enviando DTO de solicitação (FINAL):', dto);
+    this.isLoading = true;
 
     this.solicitacaoService.criarSolicitacao(dto).subscribe(
       (response) => {
@@ -232,6 +240,18 @@ export class ModalComponent implements OnInit {
         console.error('Erro ao criar solicitação:', error);
       }
     );
+  }
+
+  private formatarDataParaBackend(date: Date): string {
+    const y = date.getFullYear();
+    const m = (date.getMonth() + 1).toString().padStart(2, '0');
+    const d = date.getDate().toString().padStart(2, '0');
+    const h = date.getHours().toString().padStart(2, '0');
+    const min = date.getMinutes().toString().padStart(2, '0');
+    const sec = date.getSeconds().toString().padStart(2, '0'); // Adiciona segundos
+
+    // Retorna ex: "2025-11-11T14:00:00"
+    return `${y}-${m}-${d}T${h}:${min}:${sec}`;
   }
 
   // (HELPER - Inalterado)

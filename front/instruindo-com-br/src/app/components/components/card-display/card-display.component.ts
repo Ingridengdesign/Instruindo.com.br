@@ -1,5 +1,7 @@
 // src/app/components/card-display/card-display.component.ts
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from 'src/app/service/auth-service.service';
 
 @Component({
   selector: 'app-card-display',
@@ -15,7 +17,10 @@ export class CardDisplayComponent {
   // Emite o ID do professor quando os botões são clicados
   @Output() solicitarAula = new EventEmitter<number>();
 
-  constructor() { }
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) { }
 
   // Retorna uma imagem placeholder (troque pela imagem real se tiver)
   getProfessorImage(): string {
@@ -28,8 +33,13 @@ export class CardDisplayComponent {
 
 
   onSolicitarAulaClick(): void {
-    // No futuro, isso pode abrir o modal de solicitação
-    // Por enquanto, vamos fazer ele abrir o perfil também
-    this.solicitarAula.emit(this.professor.idProfessor);
+    // 4. (A LÓGICA DE VERIFICAÇÃO)
+    if (this.authService.isLoggedIn()) {
+      // Se está logado, emite o evento (comportamento normal)
+      this.solicitarAula.emit(this.professor.idProfessor);
+    } else {
+      // Se não está logado, redireciona para o login
+      this.router.navigate(['/login']);
+    }
   }
 }
