@@ -7,7 +7,7 @@ import { SenhaService } from 'src/app/service/senha.service'; // O nosso "conect
 @Component({
   selector: 'app-solicitar-reset',
   templateUrl: './solicitar-reset.component.html',
-  styleUrls: ['./solicitar-reset.component.css']
+  styleUrls: ['./solicitar-reset.component.scss']
 })
 export class SolicitarResetComponent implements OnInit {
 

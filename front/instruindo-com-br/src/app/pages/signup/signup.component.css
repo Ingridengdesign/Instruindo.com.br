@@ -1,9 +1,0 @@
-/* Botões desabilitados */
-button[disabled].btn-login{
-  background-color: #393F46 !important;
-}
-
-/* Botões habilitados */
-button.btn-login{
-  background-color: #6B8049 !important;
-}

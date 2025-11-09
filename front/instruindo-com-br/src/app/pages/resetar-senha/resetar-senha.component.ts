@@ -16,7 +16,7 @@ function passwordsMatch(group: FormGroup): ValidationErrors | null {
 @Component({
   selector: 'app-resetar-senha',
   templateUrl: './resetar-senha.component.html',
-  styleUrls: ['./resetar-senha.component.css']
+  styleUrls: ['./resetar-senha.component.scss']
 })
 export class ResetarSenhaComponent implements OnInit {
 

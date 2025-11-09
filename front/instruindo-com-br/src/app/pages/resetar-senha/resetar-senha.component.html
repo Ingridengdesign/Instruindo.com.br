@@ -1,16 +1,25 @@
 <app-header></app-header>
 
-<div class="reset-container">
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Redefinir Senha</mat-card-title>
-    </mat-card-header>
+<div class="auth-page-container">
+  <mat-card class="auth-card">
+    <mat-card-title>Redefinir Senha</mat-card-title>
 
     <mat-card-content>
+
+      <div *ngIf="mensagemSucesso" class="auth-success">
+        <mat-icon>check_circle</mat-icon>
+        <h3>{{ mensagemSucesso }}</h3>
+        <p>A sua senha foi alterada. Você será redirecionado para o login...</p>
+        <a mat-stroked-button routerLink="/login" style="margin-top: 16px;">Ir para o Login Agora</a>
+      </div>
 
       <form *ngIf="!mensagemSucesso" [formGroup]="resetForm" (ngSubmit)="enviarNovaSenha()">
 
         <p>Por favor, insira a sua nova senha.</p>
+
+        <div *ngIf="mensagemErro" class="auth-error">
+          <p>{{ mensagemErro }}</p>
+        </div>
 
         <mat-form-field appearance="outline">
           <mat-label>Nova Senha</mat-label>
@@ -38,27 +47,15 @@
           </mat-error>
         </mat-form-field>
 
-        <div *ngIf="mensagemErro" class="general-error">
-          {{ mensagemErro }}
-        </div>
+        <button mat-raised-button color="primary" type="submit" [disabled]="resetForm.invalid || !token || isLoading"
+          class="auth-button">
+          <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+          <span *ngIf="!isLoading">Salvar Nova Senha</span>
+        </button>
 
-        <div class="action-button">
-          <mat-spinner *ngIf="isLoading" diameter="24"></mat-spinner>
-          <button *ngIf="!isLoading" mat-raised-button color="primary" type="submit"
-            [disabled]="resetForm.invalid || !token">
-            Salvar Nova Senha
-          </button>
-        </div>
       </form>
-
-      <div *ngIf="mensagemSucesso" class="success-message">
-        <mat-icon>check_circle</mat-icon>
-        <h3>{{ mensagemSucesso }}</h3>
-        <p>A sua senha foi alterada. Você será redirecionado para o login...</p>
-        <a mat-stroked-button routerLink="/login">Ir para o Login Agora</a>
-      </div>
-
     </mat-card-content>
+
   </mat-card>
 </div>
 

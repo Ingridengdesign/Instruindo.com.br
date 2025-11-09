@@ -40,6 +40,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatListModule } from '@angular/material/list';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 
 
 import { FooterComponent } from './components/footer/footer.component';
@@ -123,7 +124,8 @@ import { PerfilProfessorComponent } from './pages/perfil-professor/perfil-profes
     MatSlideToggleModule,
     MatListModule,
     MatGridListModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    MatButtonToggleModule
 
 ],
   providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }, SignupService,

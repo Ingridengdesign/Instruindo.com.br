@@ -1,0 +1,108 @@
+// src/app/pages/login/login.component.scss
+@use '@angular/material' as mat;
+
+// 1. Container da Página
+.login-page-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 16px;
+  // (Altura da tela - altura do header e footer)
+  min-height: calc(100vh - 120px - 250px);
+  background-color: #f8f9fa; // Fundo cinza claro
+}
+
+// 2. Card de Login
+.login-card {
+  max-width: 450px;
+  width: 100%;
+  padding: 16px; // Padding interno
+}
+
+mat-card-title {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+// 3. Conteúdo (Formulário)
+mat-card-content {
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px; // Espaçamento entre os campos (adeus <br>)
+  }
+
+  // Faz os form-fields ocuparem 100%
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+// 4. Mensagem de Erro
+.login-error {
+  background-color: #fff0f0; // Fundo vermelho claro
+  color: #c51162; // Texto vermelho escuro
+  padding: 12px;
+  border-radius: 4px;
+  text-align: center;
+  font-weight: 500;
+
+  p {
+    margin: 0;
+  }
+}
+
+// 5. Botão de Login
+.login-button {
+  width: 100%;
+  height: 50px;
+  font-size: 1rem;
+  font-weight: 500;
+
+  // Estilo do spinner
+  mat-spinner {
+    display: inline-block;
+  }
+}
+
+// 6. Links de Rodapé
+.login-actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0 0 0;
+  margin-top: 8px; // Separa do formulário
+
+  a {
+    font-size: 0.9rem;
+  }
+}
+
+// src/app/pages/signup/signup.component.scss
+
+// ... (cole todo o .scss do login aqui) ...
+
+// (Adicione estes estilos no final)
+
+mat-card-subtitle {
+  text-align: center;
+  color: #5a6a85;
+  margin-top: -20px;
+  margin-bottom: 24px;
+}
+
+.role-toggle {
+  width: 100%;
+  margin-bottom: 16px;
+
+  mat-button-toggle {
+    width: 50%; // Faz cada botão ter 50%
+  }
+}
+
+.form-subtitle {
+  font-weight: 500;
+  color: #212529;
+  text-align: center;
+}
