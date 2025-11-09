@@ -1,21 +1,37 @@
-<mat-card appearance="outlined" class="card-display background-theme-light-5" *ngIf="professor">
+<mat-card class="professor-card" appearance="raised" *ngIf="professor">
 
-  <div class="nome background-theme-light-5 font-nunito-700">{{ professor.nome }}</div>
+  <img mat-card-image [src]="getProfessorImage()" alt="Foto de {{professor.nome}}">
 
-  <img class="card-img" src="https://material.angular.io/assets/img/examples/shiba2.jpg" alt="Foto do Professor"
-    width="260" height="260">
+  <mat-card-content>
 
-  <div class="info font-24px font-nunito">
-    <span>
-      <span class="material-symbols-rounded color-yellow-3 filter-icon">
-        star_rate
+    <h3 class="card-nome">{{ professor.nome }}</h3>
+
+    <div class="card-tags">
+      <span *ngFor="let catNome of professor.categorias" class="tag">
+        {{ catNome }}
       </span>
-      {{ professor.mediaAvaliacao | number:'1.1-1' }}
-    </span>
+    </div>
 
-    <span>R$ {{ professor.precoPorHora | number:'1.2-2' }} / hora</span>
+    <div class="card-rating">
+      <mat-icon>star</mat-icon>
+      <span>{{ professor.mediaAvaliacao | number:'1.1-1' }}</span>
+    </div>
 
-    <span class_="categoria-chip">{{ professor.categorias?.[0] }}</span>
+    <div class="card-price">
+      <span>R$ {{ professor.precoPorHora | number:'1.2-2' }}</span> / hora
+    </div>
 
-  </div>
+  </mat-card-content>
+
+  <mat-divider></mat-divider>
+
+  <mat-card-actions *ngIf="!hideActions">
+    <button mat-flat-button color="primary" (click)="onSolicitarAulaClick()">
+      Solicitar aula
+    </button>
+    <a mat-button routerLink="/perfil-professor/{{professor.idProfessor}}" target="_blank" rel="noopener noreferrer" type="button">
+      Ver perfil
+    </a>
+  </mat-card-actions>
+
 </mat-card>

@@ -1,0 +1,95 @@
+// src/app/components/card-display/card-display.scss
+
+// Variáveis de cor (baseado no mockup)
+$star-color: #ffb400; // Amarelo/Ouro
+$tag-bg: #f0f6ff; // Azul claro
+$tag-text: #005ce6; // Azul escuro
+
+.professor-card {
+  display: flex;
+  flex-direction: column; // A CHAVE: Empilhamento vertical
+  text-align: center;
+  transition: all 0.2s ease-in-out;
+
+  &:hover {
+    // Efeito de "levantar"
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+}
+
+// 1. A Imagem
+img[mat-card-image] {
+  width: 120px; // Tamanho fixo
+  height: 120px;
+  border-radius: 50%; // Circular
+  object-fit: cover; // Evita distorção
+  margin: 24px auto 16px auto; // Espaçamento: (Topo) (Centro) (Baixo) (Centro)
+}
+
+// 2. O Conteúdo (Nome, Preço, etc.)
+mat-card-content {
+  padding: 0 16px 16px 16px !important; // Limpa o padding padrão
+  display: flex;
+  flex-direction: column;
+  gap: 12px; // Espaçamento entre os itens
+}
+
+.card-nome {
+  font-size: 1.25rem; // 20px
+  font-weight: 600;
+  margin: 0;
+}
+
+.card-tags {
+  .tag {
+    display: inline-block;
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background-color: $tag-bg;
+    color: $tag-text;
+    font-weight: 500;
+  }
+}
+
+.card-rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  mat-icon {
+    color: $star-color;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  span {
+    font-weight: 500;
+  }
+}
+
+.card-price {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #333;
+
+  span {
+    font-size: 1.5rem; // 24px
+    font-weight: 700;
+  }
+}
+
+// 3. As Ações (Botões)
+mat-card-actions {
+  display: flex;
+  flex-direction: column;
+  padding: 16px !important; // Padding do Material
+  gap: 8px; // Espaço entre os botões
+
+  button {
+    width: 100%; // Botões de largura total
+  }
+}

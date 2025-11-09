@@ -39,7 +39,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatListModule } from '@angular/material/list';
 import { MatGridListModule } from '@angular/material/grid-list';
-
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 
 import { FooterComponent } from './components/footer/footer.component';
@@ -64,6 +64,7 @@ import { AgendaGestaoTabComponent } from './pages/painel/agenda-gestao-tab/agend
 import { CalendarioAulasTabComponent } from './pages/painel/calendario-aulas-tab/calendario-aulas-tab.component';
 import { RelatoriosTabComponent } from './pages/painel/relatorios-tab/relatorios-tab.component';
 import { HistoricoTabComponent } from './pages/painel/historico-tab/historico-tab.component';
+import { PerfilProfessorComponent } from './pages/perfil-professor/perfil-professor.component';
 
 
 
@@ -91,7 +92,8 @@ import { HistoricoTabComponent } from './pages/painel/historico-tab/historico-ta
     AgendaGestaoTabComponent,
     CalendarioAulasTabComponent,
     RelatoriosTabComponent,
-    HistoricoTabComponent
+    HistoricoTabComponent,
+    PerfilProfessorComponent
   ],
   imports: [
     BrowserModule,
@@ -121,6 +123,8 @@ import { HistoricoTabComponent } from './pages/painel/historico-tab/historico-ta
     MatSlideToggleModule,
     MatListModule,
     MatGridListModule,
+    MatCheckboxModule
+
 ],
   providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }, SignupService,
   {

@@ -54,7 +54,7 @@
 
       <div class="results-grid">
         <app-card-display *ngFor="let prof of professoresPaginados" [professor]="prof"
-          (click)="openDialog(prof.idProfessor)">
+          (solicitarAula)="openDialog(prof.idProfessor)">
         </app-card-display>
       </div>
 

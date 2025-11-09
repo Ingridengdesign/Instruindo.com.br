@@ -11,6 +11,7 @@ import { ModalComponent } from './pages/search/modal/modal.component';
 import { PainelComponent } from './pages/painel/painel.component';
 import { SolicitarResetComponent } from './pages/solicitar-reset/solicitar-reset.component';
 import { ResetarSenhaComponent } from './pages/resetar-senha/resetar-senha.component';
+import { PerfilProfessorComponent } from './pages/perfil-professor/perfil-professor.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -25,6 +26,7 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   { path: 'modal', component: ModalComponent },
+  { path: 'perfil-professor/:id', component: PerfilProfessorComponent },
 ];
 
 @NgModule({

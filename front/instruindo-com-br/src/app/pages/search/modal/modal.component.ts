@@ -2,49 +2,150 @@
 
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { MatCalendarCellCssClasses } from '@angular/material/datepicker';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ProfessorService } from 'src/app/service/professor.service';
 import { SolicitacaoService } from 'src/app/service/solicitacao.service';
-// 1. IMPORTAÇÃO NECESSÁRIA para o [dateClass]
-import { MatCalendarCellCssClasses } from '@angular/material/datepicker';
+import { CategoriaService } from 'src/app/service/categoria.service';
+import { forkJoin, of } from 'rxjs'; 
+import { catchError } from 'rxjs/operators';
 
 @Component({
   selector: 'app-modal',
   templateUrl: './modal.component.html',
-  styleUrls: ['./modal.component.css']
+  styleUrls: ['./modal.component.scss'] // <-- Mudei para .scss
 })
 export class ModalComponent implements OnInit {
 
   public professor: any;
   public isLoading: boolean = true;
-  public isLoadingAgenda: boolean = true;
-  public agendaDisponivel: any[] = [];
+  public isLoadingHorarios: boolean = false; // Novo loading para os horários
+  public agendaDisponivel: string[] = []; // (string[] e não any[])
   public solicitacaoForm: FormGroup;
-  public dataSelecionada: Date | null = null; // Agora é 'public'
 
-  // 2. NOVO: Guarda os dias "YYYY-MM-DD" que têm agenda
+
+  public isLoadingAgenda: boolean = true; // Para o loading dos dias
   public diasComAgenda: Set<string> = new Set<string>();
+
+  public professorCategoriasParaSelect: any[] = [];
 
   constructor(
     private professorService: ProfessorService,
     private solicitacaoService: SolicitacaoService,
+    private categoriaService: CategoriaService,
     private fb: FormBuilder,
     public dialogRef: MatDialogRef<ModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { id: number }
   ) {
+    // ESTE É O NOVO FORMULÁRIO (baseado no mockup)
     this.solicitacaoForm = this.fb.group({
-      idCategoria: [null, Validators.required],
+      idCategoria:[null, Validators.required],
+      dataSelecionada: [null, Validators.required],
       horarioSelecionado: [null, Validators.required],
-      detalhes: ['']
+      detalhes: [''], // (A "Mensagem")
+      termos: [false, Validators.requiredTrue] // (O Checkbox)
     });
   }
 
   ngOnInit(): void {
-    this.carregarPerfilDoProfessor();
+    // 4. USAR FORKJOIN PARA CARREGAR TUDO
+    this.isLoading = true;
+    const hoje = new Date();
 
-    // 3. NOVO: Busca os dias disponíveis do mês ATUAL
-    const hoje = new Date(); // Ex: 5 de Novembro de 2025
-    this.carregarDiasDisponiveis(hoje.getMonth() + 1, hoje.getFullYear());
+    const obsPerfil = this.professorService.getProfessorById(this.data.id).pipe(
+      catchError(err => {
+        console.error('FALHA AO CARREGAR PERFIL', err);
+        return of(null); // Retorna 'null' se falhar
+      })
+    );
+
+    const obsCategoriasGlobais = this.categoriaService.getCategorias().pipe(
+      catchError(err => {
+        console.error('FALHA AO CARREGAR CATEGORIAS GLOBAIS', err);
+        return of([]); // Retorna '[]' se falhar
+      })
+    );
+
+    const obsDiasDisponiveis = this.professorService.getDiasDisponiveis(this.data.id, hoje.getMonth() + 1, hoje.getFullYear()).pipe(
+      catchError(err => {
+        console.error('FALHA AO CARREGAR DIAS DISPONÍVEIS', err);
+        return of([]); // Retorna '[]' se falhar
+      })
+    );
+
+    // 3. (REFEITO) O subscribe do forkJoin
+    forkJoin([obsPerfil, obsCategoriasGlobais, obsDiasDisponiveis]).subscribe(
+      ([perfil, categoriasGlobais, dias]) => {
+
+        // --- NOSSOS LOGS DE DEBUG ---
+        console.log('[DEBUG MODAL] Perfil carregado:', perfil);
+        console.log('[DEBUG MODAL] Categorias Globais carregadas:', categoriasGlobais);
+        console.log('[DEBUG MODAL] Dias Disponíveis carregados:', dias);
+        // --- FIM DOS LOGS ---
+
+        if (!perfil) {
+          console.error("FALHA CRÍTICA: O Perfil não pôde ser carregado. Fechando modal.");
+          this.isLoading = false;
+          this.dialogRef.close(); // Fecha o modal se o perfil falhar
+          return;
+        }
+
+        // 1. Processa o Perfil
+        this.professor = perfil;
+
+        // 2. Processa os Dias
+        this.diasComAgenda = new Set(dias as string[]);
+
+        // 3. Processa a "Tradução"
+        const nomesCategoriasProf = new Set(this.professor.categorias || []);
+        console.log('[DEBUG MODAL] Nomes que o professor ensina:', nomesCategoriasProf);
+
+        if (categoriasGlobais.length === 0) {
+          console.warn("[DEBUG MODAL] A lista de Categorias Globais está vazia. O select não será populado.");
+        }
+
+        this.professorCategoriasParaSelect = (categoriasGlobais as any[]).filter(cat =>
+          nomesCategoriasProf.has(cat.nome)
+        );
+
+        console.log('[DEBUG MODAL] Lista FINAL para o Select:', this.professorCategoriasParaSelect);
+        // --- FIM DOS LOGS ---
+
+        if (this.professorCategoriasParaSelect.length === 1) {
+          this.solicitacaoForm.patchValue({
+            idCategoria: this.professorCategoriasParaSelect[0].idCategoria
+          });
+        }
+
+        this.isLoading = false;
+        this.isLoadingAgenda = false;
+      });
+  }
+
+  carregarDiasDisponiveis(mes: number, ano: number): void {
+    this.isLoadingAgenda = true;
+    this.diasComAgenda.clear();
+
+    this.professorService.getDiasDisponiveis(this.data.id, mes, ano).subscribe(
+      (dias: string[]) => {
+        this.diasComAgenda = new Set(dias); // Popula o Set
+        this.isLoadingAgenda = false;
+        console.log('Dias para "pintar":', this.diasComAgenda);
+      },
+      (error) => {
+        console.error('Erro ao carregar dias disponíveis:', error);
+        this.isLoadingAgenda = false;
+      }
+    );
+  }
+
+  dateClass = (date: Date): MatCalendarCellCssClasses => {
+    const dataString = this.formatarData(date); // "YYYY-MM-DD"
+
+    if (this.diasComAgenda.has(dataString)) {
+      return 'dia-disponivel'; // Esta é a classe CSS
+    }
+    return '';
   }
 
   carregarPerfilDoProfessor(): void {
@@ -62,90 +163,78 @@ export class ModalComponent implements OnInit {
     );
   }
 
-  // 4. NOVO: Método para buscar os dias disponíveis
-  carregarDiasDisponiveis(mes: number, ano: number): void {
-    this.isLoadingAgenda = true; // <-- LIGA o loading
-    this.diasComAgenda.clear(); // Limpa o Set antigo
+  /**
+   * (MÉTODO ATUALIZADO)
+   * Chamado quando o usuário ESCOLHE UMA DATA no datepicker.
+   */
+  public onDataSelecionada(event: any): void {
+    const data: Date = event.value; // O datepicker retorna um evento
+    if (!data) return;
 
-    this.professorService.getDiasDisponiveis(this.data.id, mes, ano).subscribe(
-      (dias: string[]) => {
-        this.diasComAgenda = new Set(dias);
-        console.log('Dias com agenda carregados:', this.diasComAgenda);
-        this.isLoadingAgenda = false; // <-- DESLIGA o loading
-      },
-      (error) => {
-        console.error('Erro ao carregar dias disponíveis:', error);
-        this.isLoadingAgenda = false; // <-- DESLIGA o loading (em erro)
-      }
-    );
-  }
-
-  // 5. NOVO: A função "mágica" que vai "pintar" o calendário
-  // (O HTML vai chamar esta função para cada célula de dia)
-  dateClass = (date: Date): MatCalendarCellCssClasses => {
-    const dataString = this.formatarData(date); // Converte para "YYYY-MM-DD"
-
-    // Se a data (ex: "2025-11-10") ESTIVER no nosso Set...
-    if (this.diasComAgenda.has(dataString)) {
-      return 'dia-disponivel'; // ...retorna o nome da classe CSS
-    }
-    return '';
-  }
-
-  // (Esta função foi corrigida e já existe)
-  onDataSelecionada(data: Date): void {
-    this.dataSelecionada = data;
-    this.agendaDisponivel = [];
-    this.solicitacaoForm.get('horarioSelecionado')?.reset();
+    this.isLoadingHorarios = true;
+    this.agendaDisponivel = []; // Limpa horários antigos
+    this.solicitacaoForm.get('horarioSelecionado')?.reset(); // Reseta o select
 
     const dataFormatada = this.formatarData(data);
-    console.log('Buscando agenda para:', dataFormatada);
+    console.log('Buscando horários para:', dataFormatada);
 
-    // Chama o endpoint de HORÁRIOS (o que já funcionava)
+    // Chama o service que JÁ TINHAMOS
     this.professorService.getAgendaPublica(this.professor.idProfessor, dataFormatada).subscribe(
-      (horarios) => {
+      (horarios: string[]) => {
         this.agendaDisponivel = horarios;
+        this.isLoadingHorarios = false;
         console.log('Horários disponíveis:', horarios);
       },
       (error) => {
-        console.error('Erro ao buscar agenda:', error);
+        console.error('Erro ao buscar horários:', error);
+        this.isLoadingHorarios = false;
       }
     );
   }
 
-  // (Esta função já existe)
+  /**
+   * (MÉTODO ATUALIZADO)
+   * Chamado ao clicar em "Enviar Solicitação"
+   */
   enviarSolicitacao(): void {
-    if (this.solicitacaoForm.invalid || !this.dataSelecionada) {
-      console.error('Formulário inválido ou data não selecionada.');
+    if (this.solicitacaoForm.invalid) {
       this.solicitacaoForm.markAllAsTouched();
       return;
     }
 
     const form = this.solicitacaoForm.value;
+
+    // 1. Pega a data (que já é um objeto Date)
+    const dataSelecionada: Date = form.dataSelecionada;
+
+    // 2. Pega o horário (string "HH:mm") e aplica na data
     const [hora, minuto] = form.horarioSelecionado.split(':');
-    this.dataSelecionada.setHours(parseInt(hora), parseInt(minuto));
+    dataSelecionada.setHours(parseInt(hora), parseInt(minuto));
 
     const dto = {
       idProfessor: this.professor.idProfessor,
       idCategoria: form.idCategoria,
-      dataSolicitacao: this.dataSelecionada.toISOString(),
+      dataSolicitacao: dataSelecionada.toISOString(),
       detalhes: form.detalhes
     };
 
     console.log('Enviando DTO de solicitação:', dto);
+    this.isLoading = true; // Reutiliza o loading principal
 
     this.solicitacaoService.criarSolicitacao(dto).subscribe(
       (response) => {
+        this.isLoading = false;
         console.log('Solicitação criada!', response);
-        this.dialogRef.close(true);
+        this.dialogRef.close(true); // Sucesso
       },
       (error) => {
+        this.isLoading = false;
         console.error('Erro ao criar solicitação:', error);
       }
     );
   }
 
-  // (Esta função já existe)
+  // (HELPER - Inalterado)
   private formatarData(date: Date): string {
     const y = date.getFullYear();
     const m = (date.getMonth() + 1).toString().padStart(2, '0');

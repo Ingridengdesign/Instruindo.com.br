@@ -73,3 +73,31 @@ button{
 
   color: white;
 } */
+
+/* ==============================================
+  Estilos Globais para Overlays
+  (CORRIGIDO para o Datepicker LEGACY)
+  ==============================================
+*/
+
+/* Este é o seletor correto para a sua versão do Material.
+  Ele aplica o estilo ao "conteúdo" da célula que recebe a
+  classe 'dia-disponivel' do seu dateClass.
+*/
+.mat-calendar-body-cell.dia-disponivel .mat-calendar-body-cell-content {
+  background-color: #f0f6ff !important;
+  /* Fundo azul claro */
+  border-radius: 50% !important;
+  color: #005ce6 !important;
+  /* Texto azul escuro */
+  font-weight: 600 !important;
+}
+
+/* Bônus: Estiliza o dia que o usuário seleciona
+  (para ficar com a cor primária, em vez do default)
+*/
+.mat-calendar-body-cell-content.mat-calendar-body-selected {
+  background-color: #673ab7 !important;
+  /* Roxo (Deep Purple) */
+  color: white !important;
+}

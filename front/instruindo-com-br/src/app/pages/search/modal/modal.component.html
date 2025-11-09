@@ -1,77 +1,101 @@
-<h2 mat-dialog-title class="font-36px">Envie sua solicitação</h2>
-
 <div *ngIf="isLoading" class="modal-loading">
   <mat-spinner diameter="50"></mat-spinner>
-  <p>Carregando perfil do professor...</p>
+  <p>Carregando...</p>
 </div>
 
-<div class="modal-content" *ngIf="!isLoading && professor">
+<ng-container *ngIf="!isLoading && professor">
 
-  <form [formGroup]="solicitacaoForm">
-    <mat-dialog-content>
+  <h2 mat-dialog-title>Solicitar aula com {{ professor.nome }}</h2>
 
-      <app-card-display [professor]="professor"></app-card-display>
+  <form [formGroup]="solicitacaoForm" (ngSubmit)="enviarSolicitacao()">
+    <mat-dialog-content class="modal-form-content">
 
-      <div class="summary-section" *ngIf="professor.summary">
-        <h4>Sobre o Professor:</h4>
-        <p>{{ professor.summary }}</p>
+      <p>Selecione a data e horário desejados para sua aula. O professor confirmará a disponibilidade.</p>
+
+      <div class="modal-summary-card">
+        <div class="summary-info">
+          <img [src]="professor.urlFoto || 'https://material.angular.io/assets/img/examples/shiba2.jpg'"
+            alt="Foto de {{professor.nome}}">
+          <div class="summary-details">
+            <span class="nome">{{ professor.nome }}</span>
+            <div class="meta">
+              <span><mat-icon>star</mat-icon> {{ professor.mediaAvaliacao | number:'1.1-1' }}</span>
+              <span>{{ professor.categorias?.[0]?.nome }}</span>
+              <span>R$ {{ professor.precoPorHora | number:'1.2-2' }}/h</span>
+            </div>
+          </div>
+        </div>
+        <a mat-stroked-button routerLink="/perfil-professor/{{professor.idProfessor}}" target="_blank"
+          rel="noopener noreferrer" type="button">
+          Ver perfil
+        </a>
       </div>
-
-      <hr>
-      <h3 class="font-24px">Complete sua solicitação (RF07)</h3>
 
       <mat-form-field appearance="outline">
         <mat-label>Sobre qual matéria é a aula?</mat-label>
         <mat-select formControlName="idCategoria">
-          <mat-option [value]="1">Matemática</mat-option>
-          <mat-option [value]="2">Programação</mat-option>
+
+          <mat-option *ngFor="let cat of professorCategoriasParaSelect" [value]="cat.idCategoria">
+            {{ cat.nome }}
+          </mat-option>
+
         </mat-select>
         <mat-error *ngIf="solicitacaoForm.get('idCategoria')?.hasError('required')">
-          Selecione uma categoria.
+          Escolha uma matéria.
         </mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Detalhes (Opcional)</mat-label>
-        <textarea matInput formControlName="detalhes"
-          placeholder="Ex: Gostaria de focar em derivadas e integrais."></textarea>
+        <mat-label>Selecionar data</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="dataSelecionada"
+          (dateChange)="onDataSelecionada($event)" readonly>
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+
+        <mat-datepicker #picker [dateClass]="dateClass"></mat-datepicker>
+
+        <mat-error *ngIf="solicitacaoForm.get('dataSelecionada')?.hasError('required')">
+          Escolha uma data.
+        </mat-error>
       </mat-form-field>
 
-      <h4 class="font-20px">1. Selecione o dia</h4>
-
-      <div *ngIf="isLoadingAgenda" class="agenda-loading">
-        <mat-spinner diameter="30"></mat-spinner>
-        <span>Buscando dias disponíveis...</span>
-      </div>
-
-      <div *ngIf="!isLoadingAgenda">
-        <app-calendar (dataSelecionada)="onDataSelecionada($event)" [dateClass]="dateClass">
-        </app-calendar>
-      </div>
-
-      <div class="horarios-disponiveis" *ngIf="agendaDisponivel.length > 0">
-        <h4 class="font-20px">2. Selecione o horário</h4>
-        <mat-radio-group formControlName="horarioSelecionado">
-          <mat-radio-button *ngFor="let horario of agendaDisponivel" [value]="horario">
+      <mat-form-field appearance="outline">
+        <mat-label>Selecionar horário</mat-label>
+        <mat-select formControlName="horarioSelecionado"
+          [disabled]="isLoadingHorarios || agendaDisponivel.length === 0">
+          <mat-option *ngIf="isLoadingHorarios" disabled>
+            <mat-spinner diameter="20"></mat-spinner> Buscando horários...
+          </mat-option>
+          <mat-option *ngIf="!isLoadingHorarios && agendaDisponivel.length === 0" disabled>
+            Nenhum horário disponível
+          </mat-option>
+          <mat-option *ngFor="let horario of agendaDisponivel" [value]="horario">
             {{ horario }}
-          </mat-radio-button>
-        </mat-radio-group>
+          </mat-option>
+        </mat-select>
         <mat-error *ngIf="solicitacaoForm.get('horarioSelecionado')?.hasError('required')">
-          Selecione um horário.
+          Escolha um horário.
         </mat-error>
-      </div>
-      <div class="horarios-disponiveis" *ngIf="agendaDisponivel.length === 0 && dataSelecionada">
-        <p>Nenhum horário disponível para este dia.</p>
-      </div>
+      </mat-form-field>
 
+      <mat-form-field appearance="outline">
+        <mat-label>Mensagem para o professor (opcional)</mat-label>
+        <textarea matInput formControlName="detalhes"
+          placeholder="Conte um pouco sobre suas expectativas para a aula..."></textarea>
+      </mat-form-field>
+
+
+      <mat-checkbox formControlName="termos" color="primary">
+        Aceito os <a href="#">termos e condições</a> de agendamento e entendo que a confirmação depende do instrutor.
+      </mat-checkbox>
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close>Cancelar</button>
-      <button mat-button (click)="enviarSolicitacao()" [disabled]="solicitacaoForm.invalid || !dataSelecionada"
-        cdkFocusInitial>
+      <button mat-button mat-dialog-close type="button">Cancelar</button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="solicitacaoForm.invalid">
         Enviar Solicitação
       </button>
     </mat-dialog-actions>
+
   </form>
-</div>
+
+</ng-container>
