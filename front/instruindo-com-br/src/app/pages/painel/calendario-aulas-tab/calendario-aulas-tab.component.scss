@@ -1,0 +1,120 @@
+// src/app/pages/painel/calendario-aulas-tab/calendario-aulas-tab.scss
+
+// 1. Títulos e Estados (Padrão do Dashboard)
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 1.1rem;
+  color: #5a6a85;
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+.loading-container {
+  text-align: center;
+  padding: 40px;
+  color: #777;
+}
+
+// 2. O Layout de 2 Colunas (Mobile-First: 1 coluna)
+.calendario-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+// 3. Card da Esquerda (Calendário)
+.calendar-wrapper-card {
+  padding: 8px;
+
+  // Força o app-calendar a ser fluido
+  app-calendar {
+    width: 100%;
+  }
+}
+
+// 4. Card da Direita (Detalhes)
+.details-wrapper-card {
+  // Ocupa o espaço restante
+  min-height: 400px;
+}
+
+.empty-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+  color: #777;
+  height: 100%;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #ccc;
+    margin-bottom: 16px;
+  }
+}
+
+.aulas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aula-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border: 1px solid #eee;
+  box-shadow: none !important; // Card limpo
+
+  .aula-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .aula-nome {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .aula-horario {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #5a6a85;
+    font-size: 0.9rem;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .cancel-button {
+    height: 40px;
+    border-radius: 20px;
+    font-weight: 600;
+
+    mat-icon {
+      margin-right: 4px;
+    }
+  }
+}
+
+// 5. Responsividade (Desktop)
+@media (min-width: 992px) {
+  .calendario-grid {
+    // 2 colunas (40% para o calendário, 60% para os detalhes)
+    grid-template-columns: 40% 1fr;
+  }
+}

@@ -101,3 +101,11 @@ button{
   /* Roxo (Deep Purple) */
   color: white !important;
 }
+
+/* Em src/styles.scss (global) */
+.dia-com-aula .mat-calendar-body-cell-content {
+  background-color: #FFCDD2 !important;
+  /* Vermelho-claro */
+  border-radius: 50% !important;
+  font-weight: bold;
+}

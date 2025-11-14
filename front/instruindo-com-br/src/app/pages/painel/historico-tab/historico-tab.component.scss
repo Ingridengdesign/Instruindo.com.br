@@ -1,0 +1,157 @@
+// src/app/pages/painel/historico-tab/historico-tab.scss
+
+// 1. Títulos e Estados (Padrão do Dashboard)
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 1.1rem;
+  color: #5a6a85;
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+.loading-container,
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #777;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+
+.empty-state mat-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  color: #ccc;
+  margin-bottom: 16px;
+}
+
+// ===========================================
+// 2. O NOVO LAYOUT (LISTA VERTICAL)
+// ===========================================
+
+.historico-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 960px; // Limita a largura
+  margin: 0 auto; // Centraliza
+}
+
+.historico-card {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e0e0e0;
+  display: flex;
+  flex-wrap: wrap; // Mantém a quebra de linha no mobile
+  align-items: center;
+  justify-content: space-between; // Mantém o "info | ação"
+  gap: 16px 24px;
+  padding: 20px;
+}
+
+// 2.1. Seção de Informações (A CORREÇÃO)
+.info-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  // --- A CHAVE ESTÁ AQUI ---
+  flex-grow: 1; // Força esta seção a "crescer" e ocupar o espaço vazio
+  min-width: 250px;
+// 2.1. Seção de Informações (Esquerda)
+.info-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  .icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: #f0f0f0; // Cinza claro
+    color: #5a6a85;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .info-text {
+    display: flex;
+    flex-direction: column;
+
+    .titulo {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #333;
+    }
+
+    .participante,
+    .data {
+      font-size: 0.9rem;
+      color: #5a6a85;
+    }
+
+    .participante {
+      font-weight: 500;
+    }
+  }
+}
+}
+
+// 2.2. Seção de Ação/Status (Direita)
+.acao-historico {
+  flex-shrink: 0; // Impede de encolher
+  margin-left: auto; // Empurra para a direita no desktop
+
+  button {
+    height: 40px;
+    border-radius: 20px;
+    padding: 0 16px;
+    font-weight: 600;
+
+    mat-icon {
+      margin-right: 4px;
+    }
+  }
+}
+
+.avaliacao-feita {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: #f0f6ff; // Fundo azul claro
+  border: 1px solid #d6e8ff;
+  min-width: 120px;
+
+  .label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #5a6a85;
+  }
+
+  .nota {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #3f51b5; // Azul
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #ffb400; // Estrela amarela
+    }
+  }
+}

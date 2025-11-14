@@ -1,39 +1,51 @@
+<h1>Histórico de Aulas</h1>
+<p class="page-subtitle">Veja suas aulas concluídas e deixe sua avaliação.</p>
+
 <div *ngIf="isLoadingHistorico" class="loading-container">
   <mat-spinner diameter="50"></mat-spinner>
   <p>A carregar histórico de aulas...</p>
 </div>
 
 <div *ngIf="!isLoadingHistorico && historicoAulas.length === 0" class="empty-state">
+  <mat-icon>history_toggle_off</mat-icon>
   <p>Nenhuma aula concluída encontrada no seu histórico.</p>
 </div>
 
-<div class="historico-container" *ngIf="!isLoadingHistorico && historicoAulas.length > 0">
-  <mat-list>
-    <mat-list-item *ngFor="let aula of historicoAulas">
+<div class="historico-list-container" *ngIf="!isLoadingHistorico && historicoAulas.length > 0">
 
-      <mat-icon matListItemIcon>history</mat-icon>
+  <mat-card class="historico-card" *ngFor="let aula of historicoAulas">
 
-      <span matListItemTitle>
-        {{ aula.tituloAula || 'Aula Concluída' }}
-      </span>
-      <span matListItemLine>
-        {{ aula.dataHoraAula | date:'dd/MM/yyyy' }}
-      </span>
-
-      <div class="acao-historico">
-
-        <button *ngIf="!aula.avaliacaoAluno && !aula.avaliacaoProfessor" mat-flat-button color="primary"
-          (click)="abrirModalAvaliacao(aula)"> Avaliar
-        </button>
-
-        <span *ngIf="aula.avaliacaoAluno" class="avaliacao-feita">
-          Nota (Aluno): {{ aula.avaliacaoAluno.nota }} / 5
-        </span>
-        <span *ngIf="aula.avaliacaoProfessor" class="avaliacao-feita">
-          Nota (Prof): {{ aula.avaliacaoProfessor.nota }} / 5
-        </span>
-
+    <div class="info-section">
+      <div class="icon-wrapper">
+        <mat-icon>history</mat-icon>
       </div>
-    </mat-list-item>
-  </mat-list>
+      <div class="info-text">
+        <span class="titulo">{{ aula.tituloAula || 'Aula Concluída' }}</span>
+        <span class="participante">
+          {{ userRole === 'ROLE_PROFESSOR' ? aula.nomeAluno : aula.nomeProfessor }}
+        </span>
+        <span class="data">{{ aula.dataHoraAula | date:'dd/MM/yyyy' }}</span>
+      </div>
+    </div>
+
+    <div class="acao-historico">
+
+      <button *ngIf="!aula.avaliacaoAluno && !aula.avaliacaoProfessor" mat-flat-button color="primary"
+        (click)="abrirModalAvaliacao(aula)">
+        <mat-icon>star_outline</mat-icon> Avaliar
+      </button>
+
+      <div *ngIf="aula.avaliacaoAluno" class="avaliacao-feita">
+        <span class="label">Aluno</span>
+        <span class="nota"><mat-icon>star</mat-icon> {{ aula.avaliacaoAluno.nota }} / 5</span>
+      </div>
+
+      <div *ngIf="aula.avaliacaoProfessor" class="avaliacao-feita">
+        <span class="label">Professor</span>
+        <span class="nota"><mat-icon>star</mat-icon> {{ aula.avaliacaoProfessor.nota }} / 5</span>
+      </div>
+
+    </div>
+
+  </mat-card>
 </div>

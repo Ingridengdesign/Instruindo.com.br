@@ -5,7 +5,7 @@ import { RelatorioService } from 'src/app/service/relatorio.service';
 @Component({
   selector: 'app-relatorios-tab',
   templateUrl: './relatorios-tab.component.html',
-  styleUrls: ['./relatorios-tab.component.css']
+  styleUrls: ['./relatorios-tab.component.scss']
 })
 export class RelatoriosTabComponent{
 

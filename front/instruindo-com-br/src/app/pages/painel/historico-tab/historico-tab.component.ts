@@ -13,7 +13,7 @@ import { AvaliacaoModalComponent } from '../avaliacao-modal/avaliacao-modal.comp
 @Component({
   selector: 'app-historico-tab',
   templateUrl: './historico-tab.component.html',
-  styleUrls: ['./historico-tab.component.css']
+  styleUrls: ['./historico-tab.component.scss']
 })
 export class HistoricoTabComponent implements OnInit {
 
@@ -21,7 +21,7 @@ export class HistoricoTabComponent implements OnInit {
   public isLoadingHistorico: boolean = true;
 
   // <-- 2. ADICIONAR ESTA PROPRIEDADE
-  private userRole: string = 'DESCONHECIDO';
+  public userRole: string = 'DESCONHECIDO';
 
   constructor(
     private historicoService: HistoricoService,

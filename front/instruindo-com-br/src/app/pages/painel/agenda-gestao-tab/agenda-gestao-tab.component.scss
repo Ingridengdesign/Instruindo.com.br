@@ -1,0 +1,99 @@
+// src/app/pages/painel/agenda-gestao-tab/agenda-gestao-tab.scss
+
+// 1. Container Principal (Mobile-First)
+.gestao-agenda-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px; // Espaço entre os cards
+}
+
+.form-card {
+  padding: 8px 16px 16px 16px; // (Topo) (Lados) (Baixo)
+}
+
+.form-actions-right {
+  display: flex;
+  justify-content: flex-end; // Alinha o botão "Salvar" à direita
+  padding: 0 !important; // Remove padding do mat-card-actions
+}
+
+mat-divider {
+  margin: 24px 0; // Espaçamento da linha divisória
+}
+
+// 2. Estilo da Lista de Disponibilidade
+.disponibilidade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dia-disponibilidade-row {
+  display: flex;
+  flex-wrap: wrap; // Quebra a linha no mobile
+  align-items: center;
+  gap: 16px; // Espaço entre o toggle e os inputs
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+
+.dia-disponibilidade-row mat-slide-toggle {
+  width: 150px; // Largura fixa para os dias
+  font-weight: 600;
+}
+
+.horarios-inputs {
+  display: flex;
+  gap: 16px;
+}
+
+.input-hora {
+  width: 140px; // Largura dos inputs de hora
+}
+
+
+// 3. Estilo do Formulário de Bloqueio (Responsivo)
+.bloqueio-form-container {
+  display: flex;
+  flex-wrap: wrap; // Permite que os campos quebrem a linha
+  align-items: flex-start;
+  gap: 16px; // Espaço entre os campos
+
+  // Faz os campos de Data e Motivo crescerem
+  .form-field-flex {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  // Botão se alinha com os campos
+  button {
+    height: 56px; // (Mesma altura do form-field outline)
+  }
+}
+
+// 4. Lista de Bloqueios (Ajuste fino)
+.bloqueio-list {
+  margin-top: 16px;
+
+  .empty-state {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+  }
+
+  .mat-list-item {
+    border-bottom: 1px solid #eee;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+// 5. Loading (copiado do seu CSS antigo)
+.loading-container {
+  text-align: center;
+  padding: 40px;
+  color: #777;
+}

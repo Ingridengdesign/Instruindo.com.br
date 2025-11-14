@@ -8,13 +8,13 @@ import { AuthService } from 'src/app/service/auth-service.service';
 @Component({
   selector: 'app-solicitacoes-pendentes',
   templateUrl: './solicitacoes-pendentes.component.html',
-  styleUrls: ['./solicitacoes-pendentes.component.css']
+  styleUrls: ['./solicitacoes-pendentes.component.scss']
 })
 export class SolicitacoesPendentesComponent implements OnInit {
 
   public solicitacoes: any[] = [];
   public isLoadingSolicitacoes: boolean = true;
-  private userRole: string = 'DESCONHECIDO';
+  public userRole: string = 'DESCONHECIDO';
 
   constructor(
     private solicitacaoService: SolicitacaoService,
@@ -98,5 +98,13 @@ export class SolicitacoesPendentesComponent implements OnInit {
       ...objetoInteiro,
       [campoData]: dataLimpa
     };
+  }
+
+  public getInitials(name: string): string {
+    if (!name) return '?';
+    const names = name.split(' ');
+    const firstInitial = names[0] ? names[0][0] : '';
+    const lastInitial = names.length > 1 ? names[names.length - 1][0] : '';
+    return `${firstInitial}${lastInitial}`.toUpperCase();
   }
 }

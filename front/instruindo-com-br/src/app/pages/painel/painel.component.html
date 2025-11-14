@@ -1,45 +1,106 @@
-<ng-container>
-  <app-header></app-header>
+<!-- (NÃO TEM MAIS <app-header> AQUI) -->
 
-  <mat-sidenav-container class="sidenav-container">
+<!-- 1. O Container do Sidenav (Cobre 100% da tela) -->
+<mat-sidenav-container class="painel-container">
 
-    <app-perfil-sidenav></app-perfil-sidenav>
+  <!-- ========================
+       A SIDEBAR (AGORA É UM MAT-SIDENAV)
+  ========================= -->
+  <mat-sidenav #sidenav class="painel-sidebar" [mode]="(isMobile$ | async) ? 'over' : 'side'"
+    [opened]="!(isMobile$ | async)">
 
-    <mat-tab-group animationDuration="5ms" fitInkBarToContent>
+    <!-- (Todo o seu conteúdo de <nav> anterior vai aqui) -->
 
-      <mat-tab label="Pedidos" *ngIf="userRole === 'ROLE_PROFESSOR'">
-        <app-solicitacoes-pendentes></app-solicitacoes-pendentes>
-      </mat-tab>
+    <!-- Perfil no Topo (Dinâmico) -->
+    <div class="sidebar-profile">
+      <div class="avatar">
+        <img *ngIf="getProfessorImageUrl()" [src]="getProfessorImageUrl()" alt="Foto de Perfil">
+        <span *ngIf="!getProfessorImageUrl()">{{ userInitials }}</span>
+      </div>
+      <span class="nome">{{ userName }}</span>
+      <span class="role">{{ userRole === 'ROLE_PROFESSOR' ? 'Instrutor' : 'Aluno' }}</span>
+    </div>
 
-      <mat-tab label="Minhas Solicitações" *ngIf="userRole === 'ROLE_ALUNO'">
-        <app-solicitacoes-pendentes></app-solicitacoes-pendentes>
-      </mat-tab>
+    <!-- Links de Navegação -->
+    <!--
+      *** A CORREÇÃO ESTÁ AQUI ***
+      (click) agora chama a função onNavLinkClick() do .ts
+    -->
+    <mat-nav-list (click)="onNavLinkClick()">
+      <a mat-list-item routerLink="inicio" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}">
+        <mat-icon>home</mat-icon> Início
+      </a>
+      <a mat-list-item routerLink="informacoes" routerLinkActive="active-link">
+        <mat-icon>person</mat-icon> Informações
+      </a>
 
-      <mat-tab label="Histórico de Aulas">
-        <app-historico-tab></app-historico-tab>
-      </mat-tab>
+      <!-- (Links de Professor) -->
+      <ng-container *ngIf="userRole === 'ROLE_PROFESSOR'">
+        <mat-divider></mat-divider>
+        <a mat-list-item routerLink="pedidos" routerLinkActive="active-link">
+          <mat-icon>inbox</mat-icon> Pedidos de Aula
+        </a>
+        <a mat-list-item routerLink="gestao-agenda" routerLinkActive="active-link">
+          <mat-icon>edit_calendar</mat-icon> Gerenciar Horários
+        </a>
+        <a mat-list-item routerLink="calendario" routerLinkActive="active-link">
+          <mat-icon>calendar_month</mat-icon> Calendário de Aulas
+        </a>
+        <a mat-list-item routerLink="avaliacoes" routerLinkActive="active-link">
+          <mat-icon>star</mat-icon> Avaliações Recebidas
+        </a>
+        <a mat-list-item routerLink="relatorios" routerLinkActive="active-link">
+          <mat-icon>assessment</mat-icon> Relatórios
+        </a>
+      </ng-container>
 
-      <mat-tab label="Relatórios" *ngIf="userRole === 'ROLE_PROFESSOR'">
-        <app-relatorios-tab></app-relatorios-tab>
-      </mat-tab>
+      <!-- (Links de Aluno) -->
+      <ng-container *ngIf="userRole === 'ROLE_ALUNO'">
+        <mat-divider></mat-divider>
+        <a mat-list-item routerLink="solicitacoes" routerLinkActive="active-link">
+          <mat-icon>inbox</mat-icon> Minhas Solicitações
+        </a>
+      </ng-container>
 
-      <mat-tab label="Mensagens">
-        <br>
-        <p>RF-XX: Funcionalidade de Mensagens (Chat) - A ser implementada.</p>
-      </mat-tab>
+      <!-- (Links Comuns) -->
+      <mat-divider></mat-divider>
+      <a mat-list-item routerLink="historico" routerLinkActive="active-link">
+        <mat-icon>history</mat-icon> Histórico de Aulas
+      </a>
+    </mat-nav-list>
 
-    </mat-tab-group>
+    <!-- Rodapé da Sidebar -->
+    <div class="sidebar-footer">
+      <a mat-list-item routerLink="/">
+        <mat-icon>exit_to_app</mat-icon> Voltar ao site
+      </a>
+    </div>
 
-    <mat-tab-group animationDuration="5ms" fitInkBarToContent *ngIf="userRole === 'ROLE_PROFESSOR'">
+  </mat-sidenav>
 
-      <mat-tab label="Minha Agenda">
-        <app-agenda-gestao-tab></app-agenda-gestao-tab>
-      </mat-tab>
+  <!-- ========================
+       O CONTEÚDO DA PÁGINA
+  ========================= -->
+  <mat-sidenav-content>
 
-      <mat-tab label="Calendário">
-        <app-calendario-aulas-tab></app-calendario-aulas-tab>
-      </mat-tab>
+    <!-- 2. O NOVO HEADER/TOOLBAR LOCAL DO PAINEL -->
+    <mat-toolbar class="painel-toolbar">
 
-    </mat-tab-group>
-  </mat-sidenav-container>
-</ng-container>
+      <!-- 3. O BOTÃO HAMBÚRGUER (SÓ NO MOBILE) -->
+      <button *ngIf="(isMobile$ | async)" mat-icon-button (click)="sidenav.toggle()">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <!-- O Título (do seu mockup) -->
+      <span>Painel de {{ userRole === 'ROLE_PROFESSOR' ? 'Instrutor' : 'Aluno' }}</span>
+
+    </mat-toolbar>
+
+    <!-- 4. O <main> agora é o wrapper do <router-outlet> -->
+    <main class="painel-content-area">
+      <router-outlet></router-outlet>
+    </main>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

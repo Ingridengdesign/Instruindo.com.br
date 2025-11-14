@@ -1,0 +1,154 @@
+// src/app/pages/painel/painel.component.scss
+:host {
+  display: block;
+}
+
+// 1. O Container (ocupa a tela inteira)
+.painel-container {
+  // (Altura da tela - 0px, pois removemos o app-header global)
+  height: 100vh;
+}
+
+// 2. A Sidebar
+.painel-sidebar {
+  width: 260px;
+  background: #ffffff;
+  border-right: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 12px;
+}
+
+// 2.1 Perfil no Topo
+.sidebar-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 16px;
+  border-bottom: 1px solid #eee;
+
+  .avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #3f51b5;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+
+    // (Garante que a <img> se encaixe no avatar)
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%; // Garante que a imagem seja redonda
+    }
+  }
+
+  .nome {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-top: 12px;
+  }
+
+  .role {
+    font-size: 0.9rem;
+    color: #5a6a85;
+  }
+}
+
+// 2.2 A Lista de Navegação (Com a correção de alinhamento)
+.mat-nav-list {
+  padding: 16px 0 !important;
+  flex-grow: 1;
+
+  .mat-list-item {
+    height: 48px !important;
+    margin-bottom: 8px;
+    padding: 0 16px !important;
+    border-radius: 8px;
+    color: #5a6a85;
+    font-weight: 500;
+
+    ::ng-deep .mdc-list-item__content {
+      display: flex !important;
+      align-items: center !important;
+      height: 100% !important;
+    }
+
+    mat-icon {
+      color: #5a6a85;
+      margin-right: 16px !important;
+      vertical-align: middle;
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+    }
+
+    &.active-link {
+      background-color: #f0f6ff;
+      color: #3f51b5;
+      font-weight: 600;
+
+      mat-icon {
+        color: #3f51b5;
+      }
+    }
+
+    &:hover:not(.active-link) {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+  }
+}
+
+// 2.3 Rodapé da Sidebar
+.sidebar-footer {
+  border-top: 1px solid #eee;
+  padding: 8px 0;
+
+  .mat-list-item {
+    color: #5a6a85;
+    font-size: 0.9rem;
+
+    mat-icon {
+      color: #5a6a85;
+    }
+  }
+}
+
+// 3. O Conteúdo (Sidenav Content)
+mat-sidenav-content {
+  background-color: #f8f9fa; // Fundo cinza claro
+}
+
+// 4. A NOVA Toolbar do Painel
+.painel-toolbar {
+  background-color: #ffffff;
+  color: #212529;
+  border-bottom: 1px solid #e0e0e0;
+
+  span {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+// 5. A Área de Conteúdo (onde o router-outlet vive)
+.painel-content-area {
+  padding: 32px;
+  // Faz o conteúdo rolar, não o sidenav-content inteiro
+  height: calc(100vh - 65px); // (100% da altura - altura da toolbar)
+  overflow-y: auto;
+}
+
+// 6. RESPONSIVIDADE (Mobile)
+@media (max-width: 992px) {
+  .painel-content-area {
+    padding: 16px;
+  }
+}

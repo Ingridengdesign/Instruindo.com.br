@@ -8,7 +8,7 @@ import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-agenda-gestao-tab',
   templateUrl: './agenda-gestao-tab.component.html',
-  styleUrls: ['./agenda-gestao-tab.component.css']
+  styleUrls: ['./agenda-gestao-tab.component.scss']
 })
 export class AgendaGestaoTabComponent implements OnInit {
 

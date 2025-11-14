@@ -66,7 +66,8 @@ import { CalendarioAulasTabComponent } from './pages/painel/calendario-aulas-tab
 import { RelatoriosTabComponent } from './pages/painel/relatorios-tab/relatorios-tab.component';
 import { HistoricoTabComponent } from './pages/painel/historico-tab/historico-tab.component';
 import { PerfilProfessorComponent } from './pages/perfil-professor/perfil-professor.component';
-
+import { InicioDashboardComponent } from './pages/painel/inicio-dashboard/inicio-dashboard.component';
+import { AvaliacoesComponent } from './pages/painel/avaliacoes/avaliacoes.component';
 
 
 @NgModule({
@@ -94,7 +95,9 @@ import { PerfilProfessorComponent } from './pages/perfil-professor/perfil-profes
     CalendarioAulasTabComponent,
     RelatoriosTabComponent,
     HistoricoTabComponent,
-    PerfilProfessorComponent
+    PerfilProfessorComponent,
+    InicioDashboardComponent,
+    AvaliacoesComponent
   ],
   imports: [
     BrowserModule,

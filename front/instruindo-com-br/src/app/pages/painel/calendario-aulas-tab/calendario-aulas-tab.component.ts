@@ -6,7 +6,7 @@ import { SolicitacaoService } from 'src/app/service/solicitacao.service';
 @Component({
   selector: 'app-calendario-aulas-tab',
   templateUrl: './calendario-aulas-tab.component.html',
-  styleUrls: ['./calendario-aulas-tab.component.css']
+  styleUrls: ['./calendario-aulas-tab.component.scss']
 })
 export class CalendarioAulasTabComponent implements OnInit {
 

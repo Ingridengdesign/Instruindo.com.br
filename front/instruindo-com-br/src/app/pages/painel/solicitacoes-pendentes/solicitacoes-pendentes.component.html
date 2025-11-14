@@ -1,31 +1,55 @@
+<h1 *ngIf="userRole === 'ROLE_PROFESSOR'">Pedidos de Aula</h1>
+<h1 *ngIf="userRole === 'ROLE_ALUNO'">Minhas Solicitações</h1>
+<p class="page-subtitle">
+  {{ userRole === 'ROLE_PROFESSOR' ? 'Responda as solicitações pendentes de seus alunos.' : 'Acompanhe o status de suas
+  solicitações de aula.' }}
+</p>
 
 <div *ngIf="isLoadingSolicitacoes" class="loading-container">
-  <mat-spinner diameter="50"></mat-spinner>
-  <p>A carregar solicitações...</p>
 </div>
-
 <div *ngIf="!isLoadingSolicitacoes && solicitacoes.length === 0" class="empty-state">
-  <p>Nenhuma solicitação de aula pendente. Bom trabalho!</p>
 </div>
 
-<div class="pedidos-container" *ngIf="!isLoadingSolicitacoes && solicitacoes.length > 0">
-  <mat-card class="pedido-card" *ngFor="let sol of solicitacoes">
-    <mat-card-header>
-      <mat-card-title>Pedido de: {{ sol.nomeAluno }}</mat-card-title>
-      <mat-card-subtitle>
-        {{ sol.dataSolicitacao | date:'dd/MM/yyyy às HH:mm' }}
-      </mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
-      <p>{{ sol.detalhes || 'Nenhum detalhe fornecido.' }}</p>
+<div class="pedidos-list-container" *ngIf="!isLoadingSolicitacoes && solicitacoes.length > 0">
 
-      <mat-chip [color]="getChipColor(sol.status)" selected>{{ sol.status }}</mat-chip>
+  <mat-card class="pedido-card" *ngFor="let sol of solicitacoes">
+
+    <div class="card-top-row">
+      <div class="profile-section">
+        <div class="avatar">{{ getInitials(userRole === 'ROLE_PROFESSOR' ? sol.nomeAluno : sol.nomeProfessor) }}</div>
+        <div class="name-status">
+          <span class="nome">{{ userRole === 'ROLE_PROFESSOR' ? sol.nomeAluno : sol.nomeProfessor }}</span>
+          <mat-chip *ngIf="userRole === 'ROLE_ALUNO' || sol.status === 'PENDENTE'"
+            [style.background-color]="getChipColor(sol.status)" class="status-chip">
+            {{ sol.status }}
+          </mat-chip>
+        </div>
+      </div>
+
+      <div class="details-section">
+        <span class="detail-item">
+          <mat-icon>calendar_month</mat-icon>
+          {{ sol.dataSolicitacao | date:'dd/MM/yyyy' }}
+        </span>
+        <span class="detail-item">
+          <mat-icon>schedule</mat-icon>
+          {{ sol.dataSolicitacao | date:'HH:mm' }}
+        </span>
+      </div>
+
+      <div class="actions-section" *ngIf="userRole === 'ROLE_PROFESSOR'">
+        <button mat-flat-button class="reject-button" (click)="onResponder(sol.idSolicitacao, 'RECUSAR')">
+          <mat-icon>close</mat-icon> Recusar
+        </button>
+        <button mat-flat-button class="accept-button" (click)="onResponder(sol.idSolicitacao, 'ACEITAR')">
+          <mat-icon>check</mat-icon> Aceitar
+        </button>
+      </div>
+    </div>
+
+    <mat-card-content class="card-bottom-row" *ngIf="sol.detalhes">
+      <p>{{ sol.detalhes }}</p>
     </mat-card-content>
 
-    <mat-card-actions align="end">
-      <button mat-button color="warn" (click)="onResponder(sol.idSolicitacao, 'RECUSAR')">Recusar</button>
-      <button mat-raised-button color="primary" (click)="onResponder(sol.idSolicitacao, 'ACEITAR')">Aceitar</button>
-    </mat-card-actions>
   </mat-card>
 </div>
-

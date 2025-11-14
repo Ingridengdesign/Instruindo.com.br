@@ -1,0 +1,137 @@
+// src/app/pages/painel/historico-tab/historico-tab.scss
+
+// 1. Títulos e Estados (Padrão do Dashboard)
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 1.1rem;
+  color: #5a6a85;
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+.loading-container,
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #777;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+
+.empty-state mat-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  color: #ccc;
+  margin-bottom: 16px;
+}
+
+// (Loading)
+.loading-container {
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+
+// (Card)
+.content-card {
+  padding: 24px;
+}
+
+// (Copie todos os estilos de .reviews-list, .review-item,
+// .review-avatar, .review-content, etc. do perfil-professor.scss)
+
+// Estilos para o Card de Avaliações
+.reviews-list {
+  // Remove o padding padrão do mat-card-content
+  margin: 0 -24px -24px -24px;
+}
+
+.review-item {
+  display: flex;
+  gap: 16px; // Espaço entre avatar e texto
+  padding: 20px 24px; // Espaçamento interno
+  border-bottom: 1px solid #eeeeee; // Linha divisória
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.review-avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #f0f6ff; // Fundo azul claro
+  color: #005ce6; // Texto azul escuro
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.review-content {
+  flex-grow: 1;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.review-name {
+  font-weight: 600;
+  color: #212529;
+}
+
+.review-stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+
+  mat-icon {
+    color: #ffb400; // Cor da estrela
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  span {
+    font-weight: 500;
+  }
+}
+
+.review-comment {
+  margin: 0;
+  color: #5a6a85;
+  line-height: 1.5;
+}
+
+// Estado vazio para avaliações
+.empty-review {
+  text-align: center;
+  padding: 40px 24px;
+  color: #5a6a85;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+  }
+
+  p {
+    font-size: 1rem;
+    margin-top: 8px;
+  }
+}

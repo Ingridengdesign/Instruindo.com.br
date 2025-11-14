@@ -1,4 +1,4 @@
-/* src/app/pages/painel/avaliacao-modal/avaliacao-modal.component.css */
+// src/app/pages/painel/avaliacao-modal/avaliacao-modal.component.scss
 
 form {
   display: flex;
@@ -14,15 +14,14 @@ mat-form-field {
   display: flex;
   justify-content: center;
   margin-bottom: 10px;
-}
 
-.estrelas-container mat-icon {
-  font-size: 36px;
-  width: 36px;
-  height: 36px;
-  color: #FFC107;
-  /* Amarelo (cor de estrela) */
-  cursor: pointer;
+  mat-icon {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+    color: #FFC107; // Amarelo (cor de estrela)
+    cursor: pointer;
+  }
 }
 
 .modal-loading {

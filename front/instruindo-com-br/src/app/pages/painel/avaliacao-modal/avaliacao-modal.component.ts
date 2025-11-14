@@ -10,7 +10,7 @@ import { Observable } from 'rxjs';
 @Component({
   selector: 'app-avaliacao-modal',
   templateUrl: './avaliacao-modal.component.html',
-  styleUrls: ['./avaliacao-modal.component.css']
+  styleUrls: ['./avaliacao-modal.component.scss']
 })
 export class AvaliacaoModalComponent implements OnInit {
 

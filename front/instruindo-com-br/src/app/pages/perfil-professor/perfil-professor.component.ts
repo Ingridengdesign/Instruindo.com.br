@@ -134,4 +134,15 @@ export class PerfilProfessorComponent implements OnInit {
 
     return `${firstInitial}${lastInitial}`.toUpperCase();
   }
+
+  private readonly fileBaseUrl = 'http://localhost:8080/api/files/';
+
+  public getProfessorImageUrl(professor: any): string {
+    const nomeFicheiro = professor?.nomeFicheiro; // (Use a propriedade correta)
+
+    if (nomeFicheiro) {
+      return this.fileBaseUrl + nomeFicheiro;
+    }
+    return 'https://material.angular.io/assets/img/examples/shiba2.jpg'; // Placeholder
+  }
 }

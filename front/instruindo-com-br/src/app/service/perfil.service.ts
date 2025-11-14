@@ -1,8 +1,7 @@
-// src/app/service/perfil.service.ts
-
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -11,46 +10,62 @@ export class PerfilService {
 
   private baseUrl = 'http://localhost:8080/api/perfil';
 
+  private perfilSubject = new BehaviorSubject<any>(null);
+  public perfil$ = this.perfilSubject.asObservable();
+
   constructor(private http: HttpClient) { }
 
   /**
-   * GET /api/perfil
-   * Busca o perfil completo do usuário logado (Aluno ou Professor)
+   * (GET) Busca o perfil e avisa os "ouvintes"
    */
   getPerfil(): Observable<any> {
-    // O HttpInterceptor anexa o token
-    return this.http.get(this.baseUrl);
-  }
-
-  /**
-   * PUT /api/perfil/aluno
-   * Atualiza o perfil do aluno logado
-   */
-  updateAluno(dto: any): Observable<any> {
-    return this.http.put(
-      `${this.baseUrl}/aluno`,
-      dto,
-      { responseType: 'text' } // Assumindo uma resposta de "OK"
+    return this.http.get(this.baseUrl).pipe(
+      tap(perfil => {
+        this.perfilSubject.next(perfil);
+      })
     );
   }
 
   /**
-   * PUT /api/perfil/professor
-   * Atualiza o perfil do professor logado
+   * (POST) Faz o upload da foto
    */
-  updateProfessor(dto: any): Observable<any> {
-    return this.http.put(
-      `${this.baseUrl}/professor`,
-      dto,
-      { responseType: 'text' }
-    );
+  uploadFoto(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+    const url = `${this.baseUrl}/upload-foto`;
+
+    // *** A CORREÇÃO (FOTO) ***
+    // Avisa ao Angular para esperar uma resposta em 'text'
+    return this.http.post(url, formData, { responseType: 'text' });
   }
 
   /**
-   * DELETE /api/perfil
-   * Desativa o perfil do usuário logado
+   * (PUT) Atualiza o Aluno
    */
-  deletePerfil(): Observable<any> {
+  updateAluno(payload: any): Observable<any> {
+    // *** A CORREÇÃO (UPDATE) ***
+    return this.http.put(`${this.baseUrl}/aluno`, payload, { responseType: 'text' });
+  }
+
+  /**
+   * (PUT) Atualiza o Professor
+   */
+  updateProfessor(payload: any): Observable<any> {
+    // *** A CORREÇÃO (UPDATE) ***
+    return this.http.put(`${this.baseUrl}/professor`, payload, { responseType: 'text' });
+  }
+
+  removerFoto(): Observable<any> {
+    const url = `${this.baseUrl}/foto`;
+
+    // Espera uma resposta em 'text' (ex: "Foto removida")
+    return this.http.delete(url, { responseType: 'text' });
+  }
+
+  desativarPerfil(): Observable<any> {
+    // A URL é a 'baseUrl' (http://localhost:8080/api/perfil)
+
+    // Assumindo que o backend responderá com texto (ex: "Perfil desativado")
     return this.http.delete(this.baseUrl, { responseType: 'text' });
   }
 }

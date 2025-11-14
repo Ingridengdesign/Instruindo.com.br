@@ -1,9 +1,9 @@
+<h1>Relatórios de Agendamentos</h1>
+<p class="page-subtitle">Gere relatórios de faturamento e aulas concluídas por período.</p>
 
-  <div class="relatorio-container">
-    <h3>Relatório de Agendamentos</h3>
-    <p>Selecione o período para gerar o relatório de aulas concluídas e faturamento.</p>
-
-    <form [formGroup]="relatorioForm" (ngSubmit)="gerarRelatorio()" class="relatorio-form-grid">
+<mat-card class="form-card">
+  <mat-card-content>
+    <form [formGroup]="relatorioForm" (ngSubmit)="gerarRelatorio()" class="relatorio-form">
 
       <mat-form-field appearance="outline">
         <mat-label>Data de Início</mat-label>
@@ -18,39 +18,46 @@
       </mat-form-field>
 
       <div class="relatorio-actions">
-        <button mat-raised-button color="accent" type="submit" [disabled]="relatorioForm.invalid || isLoadingRelatorio">
-          <mat-spinner *ngIf="isLoadingRelatorio" diameter="20" color="accent"></mat-spinner>
-          <span *ngIf="!isLoadingRelatorio">Gerar Relatório</span>
+        <button mat-raised-button color="primary" type="submit"
+          [disabled]="relatorioForm.invalid || isLoadingRelatorio">
+          <mat-spinner *ngIf="isLoadingRelatorio" diameter="20"></mat-spinner>
+          <span *ngIf="!isLoadingRelatorio">Gerar</span>
         </button>
         <button mat-button type="button" (click)="limparRelatorio()">
           Limpar
         </button>
       </div>
+
     </form>
+  </mat-card-content>
+</mat-card>
 
-    <hr>
+<mat-card class="results-card" *ngIf="relatorioPesquisado && !isLoadingRelatorio">
 
-    <div *ngIf="!isLoadingRelatorio && relatorioData && relatorioData.totalAulasConfirmadas > 0">
-
-      <h4>Resumo do Período:</h4>
-      <mat-card>
-        <mat-card-content>
-          <p><strong>Aulas Confirmadas:</strong> {{ relatorioData.totalAulasConfirmadas }}</p>
-          <p><strong>Faturamento Estimado:</strong> R$ {{ relatorioData.faturamentoEstimado | number:'1.2-2' }}
-          </p>
-
-          <p class="data-periodo">
-            (De: {{ relatorioForm.get('dataInicio')?.value | date:'shortDate' }}
-            até: {{ relatorioForm.get('dataFim')?.value | date:'shortDate' }})
-          </p>
-        </mat-card-content>
-      </mat-card>
-
-      <hr>
-    </div>
-
-    <div
-      *ngIf="relatorioPesquisado && !isLoadingRelatorio && (!relatorioData || relatorioData.totalAulasConfirmadas === 0)">
-      <p>Nenhuma aula encontrada no período selecionado. Tente datas diferentes.</p>
-    </div>
+  <div *ngIf="relatorioData && relatorioData.totalAulasConfirmadas > 0">
+    <mat-card-header>
+      <mat-card-title>Resumo do Período</mat-card-title>
+      <mat-card-subtitle>
+        De: {{ relatorioForm.get('dataInicio')?.value | date:'shortDate' }}
+        até: {{ relatorioForm.get('dataFim')?.value | date:'shortDate' }}
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content class="results-content">
+      <div class="stat-item">
+        <span class="stat-label">Aulas Confirmadas:</span>
+        <span class="stat-value">{{ relatorioData.totalAulasConfirmadas }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Faturamento Estimado:</span>
+        <span class="stat-value">R$ {{ relatorioData.faturamentoEstimado | number:'1.2-2' }}</span>
+      </div>
+    </mat-card-content>
   </div>
+
+  <div *ngIf="!relatorioData || relatorioData.totalAulasConfirmadas === 0" class="empty-state">
+    <mat-icon>search_off</mat-icon>
+    <p>Nenhum resultado encontrado</p>
+    <span>Nenhuma aula foi encontrada no período selecionado.</span>
+  </div>
+
+</mat-card>

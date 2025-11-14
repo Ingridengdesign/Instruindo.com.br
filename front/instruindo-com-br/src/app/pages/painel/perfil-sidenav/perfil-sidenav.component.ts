@@ -1,40 +1,47 @@
 // src/app/pages/painel/perfil-sidenav/perfil-sidenav.component.ts
 
-import { Component, OnInit } from '@angular/core'; // 1. Remove Inputs/Outputs
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core'; // 1. Remove Inputs/Outputs
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'; // 2. Importa FormBuilder
-import { Observable, forkJoin, of } from 'rxjs'; // 3. Importa RxJs
+import { Observable, Subscription, forkJoin, of } from 'rxjs'; // 3. Importa RxJs
 
 // 4. Importa TODOS os serviços necessários
 import { AuthService } from 'src/app/service/auth-service.service';
 import { PerfilService } from 'src/app/service/perfil.service';
 import { CategoriaService } from 'src/app/service/categoria.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-perfil-sidenav',
   templateUrl: './perfil-sidenav.component.html',
-  styleUrls: ['./perfil-sidenav.component.css']
+  styleUrls: ['./perfil-sidenav.component.scss']
 })
 export class PerfilSidenavComponent implements OnInit {
 
-  // 5. REMOVE @Input - Viram propriedades locais
+  @ViewChild('fileInput') fileInput!: ElementRef;
+
   public perfilForm: FormGroup;
   public userRole: string = 'DESCONHECIDO';
   public listaCategorias: any[] = [];
 
-  // 6. REMOVE @Output
-  // @Output() toggleEdit = new EventEmitter<void>();
-  // @Output() salvar = new EventEmitter<void>();
 
-  // (Propriedades locais de UI)
   public isEditing = false;
   public hidePassword = true;
+
+  public perfilData: any = null;
+  private readonly fileBaseUrl = 'http://localhost:8080/api/files/';
+
+  private perfilSub: Subscription | undefined;
+  private categoriasSub: Subscription | undefined;
+
+  private cacheBuster = new Date().getTime();
 
   // 7. Injeta todos os serviços e o FormBuilder
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
     private perfilService: PerfilService,
-    private categoriaService: CategoriaService
+    private categoriaService: CategoriaService,
+    private router: Router
   ) {
     // 8. CRIA o formulário aqui (lógica movida do painel.component)
     this.perfilForm = this.fb.group({
@@ -54,27 +61,45 @@ export class PerfilSidenavComponent implements OnInit {
     this.carregarDadosIniciais();
   }
 
+  ngOnDestroy(): void {
+    // 4. Limpar as inscrições
+    this.perfilSub?.unsubscribe();
+    this.categoriasSub?.unsubscribe();
+  }
+
   /**
    * (Lógica movida do painel.component)
    * Busca Perfil e Categorias (se for professor)
    */
   carregarDadosIniciais(): void {
-    const obsPerfil = this.perfilService.getPerfil();
-    const obsCategorias = (this.userRole === 'ROLE_PROFESSOR')
-      ? this.categoriaService.getCategorias()
-      : of([]); // Aluno não precisa carregar
+    // 5. (MUDANÇA) Ouve o stream 'perfil$'
+    this.perfilSub = this.perfilService.perfil$.subscribe(perfil => {
+      if (perfil) {
+        this.perfilData = perfil;
+        this.preencherFormularioPerfil(perfil);
+      }
+    });
 
-    forkJoin([obsPerfil, obsCategorias]).subscribe(
-      ([perfil, categorias]: [any, any[]]) => {
-        this.listaCategorias = categorias; // Guarda o "dicionário"
-        this.preencherFormularioPerfil(perfil); // Preenche o form
-      },
-      (error: any) => {
-        console.error('Erro ao carregar Perfil ou Categorias:', error);
-        // Mesmo em erro, preenche o email e permite edição
+    // Se for professor, carrega as categorias (lógica separada)
+    if (this.userRole === 'ROLE_PROFESSOR') {
+      this.categoriasSub = this.categoriaService.getCategorias().subscribe(
+        (categorias: any[]) => {
+          this.listaCategorias = categorias;
+        },
+        (error: any) => {
+          console.error('Erro ao carregar Categorias:', error);
+        }
+      );
+    }
+
+    // 6. (MUDANÇA) Chama o getPerfil() para garantir que o stream
+    // (que o painel.component também ouve) seja populado.
+    this.perfilService.getPerfil().subscribe({
+      error: (err) => {
+        console.error('Erro ao carregar Perfil:', err);
         this.perfilForm.patchValue({ email: this.authService.getUsername() });
       }
-    );
+    });
   }
 
   // --- MÉTODOS DE AÇÃO (Internos) ---
@@ -168,4 +193,105 @@ export class PerfilSidenavComponent implements OnInit {
       return categoriaEncontrada ? categoriaEncontrada.idCategoria : null;
     }).filter((id: number | null) => id !== null);
   }
+
+  public onCancelEdit(): void {
+    this.perfilForm.disable(); // Desabilita o form
+    this.isEditing = false;
+
+    // Recarrega os dados originais para descartar mudanças
+    this.carregarDadosIniciais();
+  }
+
+  public onUploadClick(): void {
+    // Simula um clique no input de file escondido
+    this.fileInput.nativeElement.click();
+  }
+
+
+  public onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.perfilService.uploadFoto(file).subscribe(
+        (response) => {
+          console.log('Foto enviada com sucesso!', response);
+
+          // Chama o getPerfil() para atualizar o stream
+          this.perfilService.getPerfil().subscribe(() => {
+            // *** A MÁGICA ESTÁ AQUI ***
+            // 2. Atualiza o timestamp
+            this.cacheBuster = new Date().getTime();
+            console.log('Cache buster atualizado:', this.cacheBuster);
+          });
+        },
+        (error) => {
+          console.error('Erro ao enviar foto:', error);
+          // (Seu erro de 'Connection Reset' provavelmente é
+          // o tamanho do arquivo excedendo o limite do Spring Boot)
+        }
+      );
+    }
+  }
+
+
+  public onRemoveFoto(): void {
+    if (!confirm('Tem certeza que deseja remover sua foto de perfil?')) {
+      return;
+    }
+
+    this.perfilService.removerFoto().subscribe(
+      (response) => {
+        console.log('Foto removida!', response);
+        // Recarrega o perfil (que agora virá sem 'fotoUrl')
+        // e atualiza o cache buster
+        this.perfilService.getPerfil().subscribe(() => {
+          this.cacheBuster = new Date().getTime();
+        });
+      },
+      (error) => {
+        console.error('Erro ao remover foto:', error);
+      }
+    );
+  }
+
+  /**
+   * (CORRIGIDO)
+   * Agora adiciona o 'cacheBuster' ao final do URL
+   */
+  public getProfessorImageUrl(): string {
+    const urlDaFoto = this.perfilData?.fotoUrl;
+
+    if (urlDaFoto) {
+      // 3. Adiciona o timestamp para "quebrar" o cache do navegador
+      return `${urlDaFoto}?v=${this.cacheBuster}`;
+    }
+    return 'https://material.angular.io/assets/img/examples/shiba2.jpg';
+  }
+
+  public onDesativarPerfil(): void {
+    // 3. MOSTRAR CONFIRMAÇÃO (MUITO IMPORTANTE!)
+    const confirmacao = window.confirm(
+      'TEM CERTEZA?\n\nEsta ação irá desativar sua conta. ' +
+      'Você perderá o acesso ao painel. Esta ação não pode ser desfeita.'
+    );
+
+    if (!confirmacao) {
+      return; // Usuário clicou em "Cancelar"
+    }
+
+    // 4. CHAMAR O SERVICE
+    this.perfilService.desativarPerfil().subscribe(
+      (response) => {
+        console.log('Perfil desativado com sucesso:', response);
+
+        // 5. FAZER LOGOUT E REDIRECIONAR
+        this.authService.logout(); // Limpa o token
+        this.router.navigate(['/']); // Envia para a Home
+      },
+      (error) => {
+        console.error('Erro ao desativar perfil:', error);
+        // (Aqui você pode mostrar um Snackbar de erro)
+      }
+    );
+  }
+
 }

@@ -1,0 +1,100 @@
+// src/app/pages/painel/perfil-sidenav/perfil-sidenav.scss
+
+// 1. Container da Página (centralizado)
+.info-page-container {
+  max-width: 900px; // Largura máxima do card
+  margin: 0 auto; // Centraliza
+}
+
+.info-card {
+  padding: 16px 24px 24px 24px;
+}
+
+mat-card-title {
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+mat-card-subtitle {
+  margin-bottom: 24px;
+}
+
+// 2. O Grid do Formulário (Mobile-First)
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr; // 1 coluna no mobile
+  gap: 32px;
+}
+
+// 3. Coluna da Foto (Mobile)
+.profile-pic-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center; // Centraliza tudo
+  gap: 16px;
+}
+
+.profile-image-container {
+  position: relative;
+}
+
+.remove-button {
+  position: absolute;
+  top: 0; // Canto superior
+  right: 0; // Canto direito
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+.profile-image {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #f0f6ff;
+}
+
+.edit-icon {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background-color: #fff;
+  border-radius: 50%;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.edit-button {
+  width: 100%;
+  height: 48px;
+}
+
+// 4. Coluna dos Campos
+.form-fields-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; // Espaço entre os campos
+
+  h4 {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 8px 0;
+  }
+}
+
+// 5. Responsividade (Desktop)
+@media (min-width: 768px) {
+  .form-grid {
+    // 2 colunas: 1/3 para foto, 2/3 para campos
+    grid-template-columns: 240px 1fr;
+  }
+
+  .profile-pic-column {
+    // No desktop, o botão fica no rodapé da coluna
+    justify-content: flex-start;
+  }
+}
