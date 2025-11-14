@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable, of } from 'rxjs';
-
-
 import { SolicitacaoService } from 'src/app/service/solicitacao.service';
 import { AuthService } from 'src/app/service/auth-service.service';
+import { MatDialog } from '@angular/material/dialog';
+import { AceitarModalComponent } from '../aceitar-modal/aceitar-modal.component';
 
 @Component({
   selector: 'app-solicitacoes-pendentes',
@@ -18,7 +18,8 @@ export class SolicitacoesPendentesComponent implements OnInit {
 
   constructor(
     private solicitacaoService: SolicitacaoService,
-    private authService: AuthService
+    private authService: AuthService,
+    public dialog: MatDialog
   ) { }
 
   ngOnInit(): void {
@@ -60,24 +61,42 @@ export class SolicitacoesPendentesComponent implements OnInit {
 
   onResponder(id: number, acao: 'ACEITAR' | 'RECUSAR'): void {
 
-    this.solicitacaoService.responderSolicitacao(id, acao).subscribe(
-      (response) => {
-        console.log('Resposta enviada:', response);
-        // Sucesso! Recarrega a lista para remover o item
-        this.carregarSolicitacoes();
-      }, (error) => {
-        console.error('Erro ao responder solicitação:', error);
+    if (acao === 'RECUSAR') {
+      // 3. Recusar continua sendo direto (não precisa de 'local')
+      this.solicitacaoService.responderSolicitacao(id, 'RECUSAR').subscribe(
+        (response) => {
+          console.log('Solicitação recusada:', response);
+          this.carregarSolicitacoes(); // Recarrega a lista
+        },
+        (error) => {
+          console.error('Erro ao recusar solicitação:', error);
+        }
+      );
+    }
+    else {
+      // 4. Aceitar agora abre o modal
+      const dialogRef = this.dialog.open(AceitarModalComponent, {
+        width: '450px',
+        data: { idSolicitacao: id }
+      });
 
-      }
-    );
+      // 5. Ouve a resposta do modal
+      dialogRef.afterClosed().subscribe(result => {
+        // 'result' será 'true' se o modal deu sucesso
+        if (result === true) {
+          this.carregarSolicitacoes(); // Recarrega a lista
+        }
+      });
+    }
   }
 
-  getChipColor(status: string): string {
+  public getChipClass(status: string): string {
+    const baseClass = 'status-chip'; 
     switch (status) {
-      case 'ACEITA': return 'primary';
-      case 'PENDENTE': return 'accent';
-      case 'RECUSADA': return 'warn';
-      default: return '';
+      case 'ACEITA': return `${baseClass} status-aceita`;
+      case 'PENDENTE': return `${baseClass} status-pendente`;
+      case 'RECUSADA': return `${baseClass} status-recusada`;
+      default: return baseClass;
     }
   }
 

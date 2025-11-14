@@ -68,6 +68,7 @@ import { HistoricoTabComponent } from './pages/painel/historico-tab/historico-ta
 import { PerfilProfessorComponent } from './pages/perfil-professor/perfil-professor.component';
 import { InicioDashboardComponent } from './pages/painel/inicio-dashboard/inicio-dashboard.component';
 import { AvaliacoesComponent } from './pages/painel/avaliacoes/avaliacoes.component';
+import { AceitarModalComponent } from './pages/painel/aceitar-modal/aceitar-modal.component';
 
 
 @NgModule({
@@ -97,7 +98,8 @@ import { AvaliacoesComponent } from './pages/painel/avaliacoes/avaliacoes.compon
     HistoricoTabComponent,
     PerfilProfessorComponent,
     InicioDashboardComponent,
-    AvaliacoesComponent
+    AvaliacoesComponent,
+    AceitarModalComponent
   ],
   imports: [
     BrowserModule,

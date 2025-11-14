@@ -29,10 +29,19 @@ export class SolicitacaoService {
     return this.http.get(`${this.baseUrl}/solicitacoes/aluno`);
   }
 
-  responderSolicitacao(id: number, acao: 'ACEITAR' | 'RECUSAR'): Observable<any> {
+  responderSolicitacao(id: number, acao: 'ACEITAR' | 'RECUSAR', local: string | null = null): Observable<any> {
     const url = `${this.baseUrl}/solicitacoes/${id}/responder`;
-    const body = { acao: acao };
 
+    // Constrói o body dinamicamente
+    const body: any = {
+      acao: acao
+    };
+
+    if (acao === 'ACEITAR' && local) {
+      body.local = local;
+    }
+
+    // O backend espera um JSON, mas responde com texto (pelo seu log anterior)
     return this.http.post(url, body, { responseType: 'text' });
   }
 

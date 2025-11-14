@@ -19,8 +19,7 @@
         <div class="avatar">{{ getInitials(userRole === 'ROLE_PROFESSOR' ? sol.nomeAluno : sol.nomeProfessor) }}</div>
         <div class="name-status">
           <span class="nome">{{ userRole === 'ROLE_PROFESSOR' ? sol.nomeAluno : sol.nomeProfessor }}</span>
-          <mat-chip *ngIf="userRole === 'ROLE_ALUNO' || sol.status === 'PENDENTE'"
-            [style.background-color]="getChipColor(sol.status)" class="status-chip">
+          <mat-chip *ngIf="userRole === 'ROLE_ALUNO' || sol.status === 'PENDENTE'" [class]="getChipClass(sol.status)">
             {{ sol.status }}
           </mat-chip>
         </div>
@@ -47,8 +46,15 @@
       </div>
     </div>
 
-    <mat-card-content class="card-bottom-row" *ngIf="sol.detalhes">
-      <p>{{ sol.detalhes }}</p>
+    <mat-card-content class="card-bottom-row" *ngIf="sol.detalhes || (sol.status === 'ACEITA' && sol.localAula)">
+
+      <p *ngIf="sol.detalhes">{{ sol.detalhes }}</p>
+
+      <div *ngIf="sol.status === 'ACEITA' && sol.localAula" class="local-aula-container">
+        <strong><mat-icon>link</mat-icon> Local da Aula (Resposta):</strong>
+        <a [href]="sol.localAula" target="_blank" rel="noopener noreferrer">{{ sol.localAula }}</a>
+      </div>
+
     </mat-card-content>
 
   </mat-card>

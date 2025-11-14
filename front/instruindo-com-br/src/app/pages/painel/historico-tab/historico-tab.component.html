@@ -25,6 +25,10 @@
           {{ userRole === 'ROLE_PROFESSOR' ? aula.nomeAluno : aula.nomeProfessor }}
         </span>
         <span class="data">{{ aula.dataHoraAula | date:'dd/MM/yyyy' }}</span>
+
+        <a *ngIf="aula.localAula" [href]="aula.localAula" target="_blank" rel="noopener noreferrer" class="link-aula">
+          <mat-icon>link</mat-icon> Ver local da aula
+        </a>
       </div>
     </div>
 

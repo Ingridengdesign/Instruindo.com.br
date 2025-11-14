@@ -81,34 +81,49 @@ h1 {
     justify-content: center;
   }
 
-  .name-status {
-    .nome {
-      font-weight: 600;
-      font-size: 1.1rem;
+    // src/app/pages/painel/solicitacoes-pendentes/solicitacoes-pendentes.scss
+
+    // ... (dentro de .profile-section) ...
+
+    .name-status {
+      display: flex;
+      // flex-direction: column; // <-- 1. DELETE esta linha
+
+      // 2. ADICIONE estas duas linhas:
+      flex-direction: row; // Garante o layout horizontal
+      align-items: center; // Alinha o chip e o nome verticalmente
+      gap: 8px; // <-- 3. A CORREÇÃO: Adiciona espaço
+
+      .nome {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .status-chip {
+        height: 24px;
+        padding: 0 10px;
+        font-size: 0.8rem;
+        border-radius: 16px;
+        color: #333;
+        font-weight: 600;
+        // margin-top: 4px; // <-- 4. DELETE esta linha (não é mais necessária)
+
+        // (As classes de cor .status-pendente, .status-aceita, etc. continuam iguais)
+        &.status-pendente {
+          background-color: #ffedb3 !important;
+        }
+
+        &.status-aceita {
+          background-color: #d1ffef !important;
+        }
+
+        &.status-recusada {
+          background-color: #ffd1d1 !important;
+        }
+      }
     }
 
-    .status-chip {
-      height: 24px;
-      padding: 0 10px;
-      font-size: 0.8rem;
-      border-radius: 16px;
-      color: #333;
-      font-weight: 600;
-      margin-top: 4px;
-
-      &[style*="PENDENTE"] {
-        background-color: #ffedb3 !important;
-      }
-
-      &[style*="ACEITA"] {
-        background-color: #d1ffef !important;
-      }
-
-      &[style*="RECUSADA"] {
-        background-color: #ffd1d1 !important;
-      }
-    }
-  }
+    // ... (resto do .scss)
 }
 
 // 2.4. Seção de Detalhes (Data, Hora)
@@ -169,14 +184,56 @@ h1 {
 }
 
 .card-bottom-row {
-  padding: 16px 0 0 0; // Padding só no topo
+  padding: 16px 0 0 0;
   border-top: 1px solid #eee;
-  margin-top: 16px; // Espaço da linha de cima
+  margin-top: 16px;
 
   p {
     margin: 0;
     line-height: 1.5;
     color: #333;
+  }
+}
+
+.local-aula-container {
+  // Adiciona um separador se a descrição também estiver visível
+  border-top: 1px dashed #ddd;
+  padding-top: 12px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+
+  // Esconde o separador se a descrição NÃO estiver visível
+  p+& {
+    // (Seletor "p" adjacente a "local-aula")
+    border-top: 1px dashed #ddd;
+    margin-top: 12px;
+  }
+
+  *:first-child:not(p)+& {
+    // (Se não houver <p>)
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  a {
+    color: #3f51b5;
+    text-decoration: none;
+    font-weight: 500;
+    word-break: break-all; // Quebra links longos
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
